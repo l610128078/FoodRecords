@@ -50,3 +50,10 @@ internal fun validateBatch(drafts: List<Draft>, purchaseDate: String, zone: Zone
     require(selected.all { it.isValid(zone) })
     return selected
 }
+
+/** Recognition has no database side effects, whereas committed bulk save must finish. */
+internal enum class ReceiptPhase {
+    IDLE, RECOGNIZING, SAVING;
+    val canDismiss: Boolean get() = this != SAVING
+    val busy: Boolean get() = this != IDLE
+}

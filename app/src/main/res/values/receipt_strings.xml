@@ -36,4 +36,5 @@
     <string name="receipt_gallery_unavailable">Could not open photos. Try the camera or paste text.</string>
     <string name="receipt_recognizing">Recognizing receipt on device…</string>
     <string name="receipt_ocr_failed">Could not recognize this image. Try a clearer photo or paste receipt text.</string>
+    <string name="receipt_cancel_recognition">Cancel recognition</string>
 </resources>

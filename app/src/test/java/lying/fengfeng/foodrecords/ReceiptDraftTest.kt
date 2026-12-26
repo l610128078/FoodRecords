@@ -7,6 +7,13 @@ import java.time.ZoneId
 
 class ReceiptDraftTest {
     private val zone = ZoneId.of("Asia/Shanghai")
+    @Test fun recognitionCanBeDismissedButSavingCannot() {
+        assertTrue(ReceiptPhase.IDLE.canDismiss)
+        assertTrue(ReceiptPhase.RECOGNIZING.canDismiss)
+        assertFalse(ReceiptPhase.SAVING.canDismiss)
+        assertTrue(ReceiptPhase.RECOGNIZING.busy)
+        assertTrue(ReceiptPhase.SAVING.busy)
+    }
     @Test fun repeatedRowsNeedExplicitSelection() {
         val item = ReceiptParser.Item("方便面", 2, "袋")
         val rows = candidateDrafts(listOf(item, item, item.copy(amount = 3)))

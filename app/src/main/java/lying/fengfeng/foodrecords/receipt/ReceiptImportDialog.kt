@@ -70,6 +70,15 @@ private fun receiptCapture(context: Context, filename: String?): File? =
     filename?.takeIf { it.matches(Regex("receipt-[0-9a-f-]{36}\\.jpg")) }
         ?.let { File(File(context.cacheDir, "receipt-captures"), it) }
 
+private fun disposeCameraFile(context: Context, file: File?) {
+    if (file == null) return
+    runCatching {
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".receiptfiles", file)
+        context.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    }
+    file.delete()
+}
+
 /** Receipt images/transcript stay transient; only confirmed inventory fields reach the repository. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,7 +92,8 @@ fun ReceiptImportDialog(
     var purchaseDate by remember { mutableStateOf("") }
     var rawText by remember { mutableStateOf("") }
     var showRaw by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
+    var phase by remember { mutableStateOf(ReceiptPhase.IDLE) }
+    val busy = phase.busy
     var status by remember { mutableStateOf("") }
     var pickerTarget by remember { mutableStateOf<String?>(null) }
     var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,7 +127,7 @@ fun ReceiptImportDialog(
         if (success && file?.isFile == true && file.length() > 0) {
             pendingRead = FileProvider.getUriForFile(context, context.packageName + ".receiptfiles", file).toString()
         } else {
-            file?.delete()
+            disposeCameraFile(context, file)
             pendingCapture = null
             status = context.getString(R.string.receipt_camera_cancelled)
         }
@@ -132,7 +142,7 @@ fun ReceiptImportDialog(
             pendingCapture = name
             camera.launch(FileProvider.getUriForFile(context, context.packageName + ".receiptfiles", file))
         } catch (e: Exception) {
-            receiptCapture(context, pendingCapture)?.delete()
+            disposeCameraFile(context, receiptCapture(context, pendingCapture))
             pendingCapture = null
             status = context.getString(R.string.receipt_camera_unavailable)
         }
@@ -151,7 +161,7 @@ fun ReceiptImportDialog(
     LaunchedEffect(pendingRead) {
         val requested = pendingRead ?: return@LaunchedEffect
         val ownedFile = receiptCapture(context, pendingCapture)
-        busy = true
+        phase = ReceiptPhase.RECOGNIZING
         status = context.getString(R.string.receipt_recognizing)
         try {
             applyText(ReceiptOcr.read(context, Uri.parse(requested)))
@@ -162,15 +172,24 @@ fun ReceiptImportDialog(
         } catch (_: OutOfMemoryError) {
             status = context.getString(R.string.receipt_ocr_failed)
         } finally {
-            ownedFile?.delete()
+            disposeCameraFile(context, ownedFile)
             pendingCapture = null
             pendingRead = null
-            busy = false
+            phase = ReceiptPhase.IDLE
         }
     }
 
     fun close() {
-        if (!busy && pendingCapture == null && pendingRead == null) onDismiss()
+        if (!phase.canDismiss) return
+        // Recognition doesn't touch inventory. Dismiss immediately, even while
+        // ML Kit is still working; LaunchedEffect cancellation prevents stale UI updates.
+        // Its finally block releases the bitmap/recognizer and app-owned camera capture.
+        if (phase != ReceiptPhase.RECOGNIZING) {
+            disposeCameraFile(context, receiptCapture(context, pendingCapture))
+            pendingCapture = null
+            pendingRead = null
+        }
+        onDismiss()
     }
     val selected = drafts.filter { it.selected }
     val canSave = !busy && pendingRead == null && pendingCapture == null && selected.isNotEmpty() &&
@@ -178,13 +197,15 @@ fun ReceiptImportDialog(
 
     Dialog(
         onDismissRequest = { close() },
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, dismissOnBackPress = !busy)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, dismissOnBackPress = phase.canDismiss)
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.receipt_import), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { close() }, enabled = !busy) { Text(stringResource(R.string.receipt_close)) }
+                    TextButton(onClick = { close() }, enabled = phase.canDismiss) {
+                        Text(stringResource(if (phase == ReceiptPhase.RECOGNIZING) R.string.receipt_cancel_recognition else R.string.receipt_close))
+                    }
                 }
                 if (busy) CircularProgressIndicator()
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -266,12 +287,12 @@ fun ReceiptImportDialog(
                 Text(stringResource(R.string.receipt_selected_count, selected.size), style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = {
                     // Capture explicitly confirmed data; purchase date is *only* a note.
-                    if (!canSave || busy) return@Button
+                    if (!canSave || phase.busy) return@Button
                     val zone = ZoneId.systemDefault()
                     val current = runCatching { validateBatch(drafts.toList(), purchaseDate, zone) }
                         .getOrElse { return@Button }
                     val purchase = purchaseDate
-                    busy = true
+                    phase = ReceiptPhase.SAVING
                     scope.launch {
                         try {
                             val entries = current.map { item ->
@@ -293,7 +314,7 @@ fun ReceiptImportDialog(
                         } catch (_: Exception) {
                             status = context.getString(R.string.receipt_save_failed)
                         } finally {
-                            busy = false
+                            phase = ReceiptPhase.IDLE
                         }
                     }
                 }, modifier = Modifier.fillMaxWidth(), enabled = canSave) {

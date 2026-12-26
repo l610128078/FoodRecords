@@ -36,4 +36,5 @@
     <string name="receipt_gallery_unavailable">无法打开相册，可拍照或粘贴文字。</string>
     <string name="receipt_recognizing">正在手机本地识别小票…</string>
     <string name="receipt_ocr_failed">图片识别失败。请重新拍摄清晰小票，或粘贴小票文字。</string>
+    <string name="receipt_cancel_recognition">取消识别</string>
 </resources>
