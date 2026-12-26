@@ -51,7 +51,15 @@ jobs:
           if [ ! -x "$avdmanager" ]; then avdmanager="$(command -v avdmanager)"; fi
           image="system-images;android-30;google_apis;x86_64"
           "$sdkmanager" "emulator" "platform-tools" "$image"
-          echo no | "$avdmanager" create avd --force -n family-ci -k "$image" --device pixel_2
+          export ANDROID_USER_HOME="$RUNNER_TEMP/family-android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          unset ANDROID_SDK_HOME
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$avdmanager" create avd --force -n family-ci -k "$image" --device pixel_2 --path "$ANDROID_AVD_HOME/family-ci.avd"
+          test -s "$ANDROID_AVD_HOME/family-ci.avd/config.ini"
+          test -s "$ANDROID_AVD_HOME/family-ci.ini"
+          "${ANDROID_HOME}/emulator/emulator" -list-avds | grep -Fx family-ci
           adb="${ANDROID_HOME}/platform-tools/adb"
           "${ANDROID_HOME}/emulator/emulator" -avd family-ci -no-window -noaudio \
             -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 -no-snapshot \
@@ -64,10 +72,10 @@ jobs:
             tail -100 emulator.log || true
           }
           trap cleanup EXIT
-          export ADB_FOR_TEST="$adb"
-          timeout 180s bash -e -c '
-            "$ADB_FOR_TEST" wait-for-device
-            until [ "$("$ADB_FOR_TEST" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done
+          export ADB_FOR_TEST="$adb" EMULATOR_PID="$pid"
+          timeout 240s bash -e -c '
+            until [ "$("$ADB_FOR_TEST" get-state 2>/dev/null || true)" = device ]; do kill -0 "$EMULATOR_PID" || exit 10; sleep 2; done
+            until [ "$("$ADB_FOR_TEST" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do kill -0 "$EMULATOR_PID" || exit 10; sleep 2; done
           '
           "$adb" shell input keyevent 82 || true
           "$adb" install -r app/build/outputs/apk/debug/app-debug.apk
