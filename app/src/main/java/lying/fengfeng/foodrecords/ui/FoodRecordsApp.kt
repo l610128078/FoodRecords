@@ -15,6 +15,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import lying.fengfeng.foodrecords.receipt.ReceiptImportDialog
+import lying.fengfeng.foodrecords.repository.AppRepo
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -36,6 +41,7 @@ fun FoodRecordsApp() {
 
     var showDialog by remember { appViewModel.isDialogShown }
     var showSearchDialog by remember { appViewModel.isSearchDialogShown }
+    var showReceipt by rememberSaveable { mutableStateOf(false) }
 
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -61,7 +67,7 @@ fun FoodRecordsApp() {
                     SnackbarHost(hostState = snackBarHostState)
                 },
                 topBar = {
-                    FoodRecordsTopBar(context.getString(R.string.app_name))
+                    FoodRecordsTopBar(context.getString(R.string.app_name), receiptOnClick = { showReceipt = true })
                 },
                 bottomBar = {
                     FoodRecordsBottomBar(
@@ -94,6 +100,17 @@ fun FoodRecordsApp() {
                         },
                         onFoodInfoCreated = {
                             appViewModel.addOrUpdateFoodInfo(it)
+                        }
+                    )
+                }
+
+                if (showReceipt) {
+                    ReceiptImportDialog(
+                        onDismiss = { showReceipt = false },
+                        saveEntries = { entries ->
+                            // Save atomically through the repository, not individual optimistic UI inserts.
+                            val imported = withContext(Dispatchers.IO) { AppRepo.importNewFoodBackup(entries) }
+                            appViewModel.appendImportedFoods(imported)
                         }
                     )
                 }
