@@ -1,0 +1,4 @@
+*
+!requirements.txt
+!sync_server.py
+!gunicorn.conf.py
