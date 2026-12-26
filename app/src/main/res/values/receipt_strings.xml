@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_import">Scan supermarket receipt</string>
+    <string name="receipt_close">Close</string>
+    <string name="receipt_privacy">Chinese and Latin text recognition runs on your device. Receipt images and recognized text are not uploaded by ML Kit. Google ML Kit may send usage and diagnostic metrics. You can also paste text manually.</string>
+    <string name="receipt_review_warning">Review names and quantities before saving. Identical repeated suggestions start unchecked; reselect them if they are separate purchases. A receipt does not prove production or expiry dates. Enter the actual expiry date from each product label, or leave the item unchecked until you know it. Weight and unit are saved in notes because inventory quantities are whole numbers.</string>
+    <string name="receipt_camera">Take photo</string>
+    <string name="receipt_gallery">Choose photo</string>
+    <string name="receipt_text_input">Paste or review recognized text</string>
+    <string name="receipt_raw_text">Receipt text (not saved)</string>
+    <string name="receipt_parse_text">Extract items again (replaces draft list)</string>
+    <string name="receipt_no_items">No likely items found. Try a clearer, upright photo or add rows manually.</string>
+    <string name="receipt_found">Found %1$d suggested items. Check each before saving.</string>
+    <string name="receipt_purchase_date">Purchase date (optional, YYYY-MM-DD)</string>
+    <string name="receipt_add_row">Add row</string>
+    <string name="receipt_same_expiry">Set same confirmed expiry</string>
+    <string name="receipt_include_row">Include item</string>
+    <string name="receipt_remove_row">Remove</string>
+    <string name="receipt_food_name">Product name</string>
+    <string name="receipt_amount">Whole quantity</string>
+    <string name="receipt_unit">Unit (optional)</string>
+    <string name="receipt_measured_quantity">Printed measurement (optional note)</string>
+    <string name="receipt_category">Category (optional)</string>
+    <string name="receipt_expiry">Actual expiry (YYYY-MM-DD)</string>
+    <string name="receipt_pick_date">Choose expiry date</string>
+    <string name="receipt_selected_count">%1$d items selected</string>
+    <string name="receipt_save">Confirm and add selected items</string>
+    <string name="receipt_purchase_note">Purchased: %1$s</string>
+    <string name="receipt_unit_note">Receipt unit: %1$s</string>
+    <string name="receipt_measurement_note">Receipt measurement: %1$s</string>
+    <string name="receipt_save_failed">Could not save inventory. No partial batch was saved; please retry.</string>
+    <string name="receipt_confirm_date">Confirm date</string>
+    <string name="receipt_camera_cancelled">Photo canceled or empty.</string>
+    <string name="receipt_camera_unavailable">Could not open the camera. Choose a photo or paste receipt text.</string>
+    <string name="receipt_camera_permission">Camera permission denied. You can choose a photo or paste text instead.</string>
+    <string name="receipt_gallery_unavailable">Could not open photos. Try the camera or paste text.</string>
+    <string name="receipt_recognizing">Recognizing receipt on device…</string>
+    <string name="receipt_ocr_failed">Could not recognize this image. Try a clearer photo or paste receipt text.</string>
+</resources>

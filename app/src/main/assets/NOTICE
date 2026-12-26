@@ -54,3 +54,9 @@ file list below. Source file notices identify modifications to Kotlin code.
 - docs/cloud-sync-plan.md
 - docs/release-signing.md
 - version.properties
+
+Receipt OCR (optional): Google ML Kit bundled Chinese Text Recognition v2,
+com.google.mlkit:text-recognition-chinese:16.0.1. ML Kit SDK and model are
+distributed under Google's applicable terms (https://developers.google.com/ml-kit/terms),
+not the FoodRecords Apache License. Receipt images/text are recognized on device;
+the SDK may send usage and diagnostic metrics to Google. See docs/receipt-import.md.

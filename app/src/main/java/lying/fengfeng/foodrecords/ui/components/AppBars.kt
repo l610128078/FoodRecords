@@ -57,7 +57,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FoodRecordsTopBar(title: String) {
+fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
 
     val activity = LocalContext.current as MainActivity
     var currentDate by remember { mutableStateOf(getCurrentDate()) }
@@ -92,6 +92,13 @@ fun FoodRecordsTopBar(title: String) {
                         isDropdownMenuExpanded = false
                     }
                 ) {
+                    DropdownMenuItem(
+                        text = { Text(text = activity.getString(R.string.receipt_import)) },
+                        onClick = {
+                            isDropdownMenuExpanded = false
+                            receiptOnClick()
+                        }
+                    )
                     DropdownMenuItem(
                         text = {
                             Row(
