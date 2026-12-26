@@ -195,7 +195,7 @@ fun ReceiptImportDialog(
     }
     val selected = drafts.filter { it.selected }
     val canSave = !busy && pendingRead == null && pendingCapture == null && selected.isNotEmpty() &&
-        (!sharedInventory || sharedConsent) && selected.all { it.isValid() } && (purchaseDate.isBlank() || parsedDate(purchaseDate) != null)
+        (!sharedInventory || sharedConsent) && selected.all { it.isValid() && (!sharedInventory || (it.expiryMillis(ZoneId.systemDefault()) ?: 0L) <= 9_999_999_999_999L) } && (purchaseDate.isBlank() || parsedDate(purchaseDate) != null)
 
     Dialog(
         onDismissRequest = { close() },

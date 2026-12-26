@@ -18,6 +18,7 @@ import lying.fengfeng.foodrecords.sync.FamilySync
 import lying.fengfeng.foodrecords.sync.InventoryScope
 import java.io.File
 import lying.fengfeng.foodrecords.backup.CsvBackup
+import lying.fengfeng.foodrecords.receipt.validateReceiptFood
 import lying.fengfeng.foodrecords.notification.ReminderScheduler
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_TYPE_INFO
@@ -146,7 +147,8 @@ object AppRepo {
     /** Receipt imports never sync camera bytes; stable IDs make an identical retry harmless. */
     internal fun importReceipt(entries: List<CsvBackup.Entry>, scope: InventoryScope, sharedConsent: Boolean) {
         require(entries.isNotEmpty() && entries.size <= 200 && entries.map { it.food.uuid }.distinct().size == entries.size)
-        require(entries.all { it.photo == null && it.food.productionDate == "0" && it.food.shelfLife == "0" })
+        require(entries.all { it.photo == null })
+        entries.forEach { validateReceiptFood(it.food, scope.family != null) }
         FamilySync.access(scope) { family ->
             if (family != null) {
                 require(sharedConsent)

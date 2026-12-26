@@ -3,6 +3,7 @@
 package lying.fengfeng.foodrecords.sync
 
 import lying.fengfeng.foodrecords.backup.CsvBackup
+import lying.fengfeng.foodrecords.receipt.validateReceiptFood
 import android.database.sqlite.SQLiteDatabase
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import org.json.JSONObject
@@ -120,7 +121,7 @@ internal class FamilyStore(private val directory: File) {
     @Synchronized fun importReceipt(foods: List<FoodInfo>, sharedConsent: Boolean) = database { db -> tx(db) {
         require(sharedConsent)
         require(foods.isNotEmpty() && foods.size <= 200 && foods.map { it.uuid }.distinct().size == foods.size)
-        foods.forEach { require(it.productionDate == "0" && it.shelfLife == "0"); it.toJson().toFood() }
+        foods.forEach { validateReceiptFood(it, sharedInventory = true); it.toJson().toFood() }
         val existing = foods.map { get(db, it.uuid) }
         if (foods.any { food -> db.rawQuery("SELECT 1 FROM records WHERE id=?", arrayOf(food.uuid)).use { it.moveToFirst() } }) {
             require(foods.zip(existing).all { (food, old) -> jsonFood(old.local) == food && old.conflict == null })

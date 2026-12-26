@@ -173,6 +173,23 @@ class FamilyStoreTest {
         assertEquals(2, reopened.list().size)
         assertEquals(2, reopened.pendingCount())
     }
+    @Test fun invalidReceiptRowsNeverWriteAnyPersonalOrSharedRecords() = withStore { store, _ ->
+        val valid = food().copy(productionDate = "0", shelfLife = "0", expirationDate = "1772946000000")
+        val personalScope = AppRepo.inventoryScope()
+        val before = AppRepo.getAllFoodInfo(personalScope).toSet()
+        val invalidRows = listOf(valid.copy(uuid = UUID.randomUUID().toString(), expirationDate = "0"),
+            valid.copy(uuid = UUID.randomUUID().toString(), amount = 0))
+        invalidRows.forEach { invalid ->
+            val batch = listOf(valid, invalid)
+            try { store.importReceipt(batch, true); fail("Invalid shared receipt accepted") }
+            catch (_: IllegalArgumentException) {}
+            try { AppRepo.importReceipt(batch.map { CsvBackup.Entry(it, null) }, personalScope, false); fail("Invalid personal receipt accepted") }
+            catch (_: IllegalArgumentException) {}
+            assertTrue(store.list().isEmpty())
+            assertEquals(0, store.pendingCount())
+            assertEquals(before, AppRepo.getAllFoodInfo(personalScope).toSet())
+        }
+    }
     @Test fun receiptCapturedScopeCannotWriteAfterInventorySwitch() {
         val captured = AppRepo.inventoryScope()
         val stale = captured.copy(generation = UUID.randomUUID().toString())

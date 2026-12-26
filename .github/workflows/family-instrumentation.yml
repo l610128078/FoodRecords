@@ -82,4 +82,4 @@ jobs:
           "$adb" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           "$adb" shell am instrument -w -e class lying.fengfeng.foodrecords.sync.FamilyStoreTest \
              io.github.l610128078.foodrecords.debug.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.txt
-          grep -E 'OK \(13 tests\)' instrumentation.txt
+          grep -E 'OK \(14 tests\)' instrumentation.txt
