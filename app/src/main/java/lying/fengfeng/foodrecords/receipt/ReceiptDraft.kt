@@ -31,12 +31,14 @@ internal fun Draft.isValid(zone: ZoneId = ZoneId.systemDefault()): Boolean =
         unit.length <= 40 && category.length <= 100 && measurement.length <= 40 &&
         expiryMillis(zone) != null
 
+private val likelyNonFood = Regex("^(?:洗衣液|洗衣粉|洗洁精|垃圾袋|卫生纸|卷纸|纸巾|牙膏|牙刷|香皂|洗发水|沐浴露|洁厕剂|口罩|塑料袋|cleaning cloth|toothpaste|toothbrush|dish soap|laundry detergent)", RegexOption.IGNORE_CASE)
+
 /** Identical OCR suggestions may be duplicate detections or real repeated purchases.
- * Keep them visible, but require explicit re-selection of each repeated line.
+ * Keep them and likely non-food products visible, but require explicit selection.
  */
 internal fun candidateDrafts(items: List<ReceiptParser.Item>): List<Draft> {
     val seen = mutableSetOf<ReceiptParser.Item>()
-    return items.map { Draft(selected = seen.add(it), name = it.name,
+    return items.map { Draft(selected = seen.add(it) && !likelyNonFood.containsMatchIn(it.name), name = it.name,
         amount = it.amount.toString(), unit = it.unit, measurement = it.measuredQuantity) }
 }
 

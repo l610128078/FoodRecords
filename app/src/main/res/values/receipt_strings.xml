@@ -3,7 +3,7 @@
     <string name="receipt_import">Scan supermarket receipt</string>
     <string name="receipt_close">Close</string>
     <string name="receipt_privacy">Chinese and Latin text recognition runs on your device. Receipt images and recognized text are not uploaded by ML Kit. Google ML Kit may send usage and diagnostic metrics. You can also paste text manually.</string>
-    <string name="receipt_review_warning">Review names and quantities before saving. Identical repeated suggestions start unchecked; reselect them if they are separate purchases. A receipt does not prove production or expiry dates. Enter the actual expiry date from each product label, or leave the item unchecked until you know it. Weight and unit are saved in notes because inventory quantities are whole numbers.</string>
+    <string name="receipt_review_warning">Review names and quantities before saving. Identical repeated suggestions and likely non-food goods start unchecked; reselect only what you want to add. A receipt does not prove production or expiry dates. Enter the actual expiry date from each product label, or leave the item unchecked until you know it. Weight and unit are saved in notes because inventory quantities are whole numbers.</string>
     <string name="receipt_camera">Take photo</string>
     <string name="receipt_gallery">Choose photo</string>
     <string name="receipt_text_input">Paste or review recognized text</string>

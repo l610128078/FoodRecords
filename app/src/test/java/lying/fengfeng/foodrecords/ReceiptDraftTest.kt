@@ -26,6 +26,12 @@ class ReceiptDraftTest {
         assertThrows(IllegalArgumentException::class.java) { validateBatch(listOf(valid), "2026-12-99", zone) }
         assertThrows(IllegalArgumentException::class.java) { validateBatch(listOf(row.copy(selected = false)), "", zone) }
     }
+    @Test fun likelyNonFoodRemainsVisibleButUnselected() {
+        val items = ReceiptParser.parse("牛奶 5.00\n洗衣液 29.00\n纸巾 2.50").items
+        val drafts = candidateDrafts(items)
+        assertEquals(listOf("牛奶", "洗衣液", "纸巾"), drafts.map { it.name })
+        assertEquals(listOf(true, false, false), drafts.map { it.selected })
+    }
     @Test fun receiptDateNeverBecomesExpiry() {
         val parsed = ReceiptParser.parse("交易时间 2026-12-26\n面包 5.00")
         val draft = candidateDrafts(parsed.items).single()
