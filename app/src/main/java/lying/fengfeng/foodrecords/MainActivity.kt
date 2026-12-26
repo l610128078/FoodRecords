@@ -1,9 +1,8 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords
 
-import Statistic
-import StatisticPermissionState
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,25 +12,20 @@ import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import lying.fengfeng.foodrecords.backup.CsvBackup
 import lying.fengfeng.foodrecords.backup.ExportActivityResultContract
 import lying.fengfeng.foodrecords.backup.ImportActivityResultContract
-import lying.fengfeng.foodrecords.entities.FoodInfo
 import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.ui.FoodRecordsApp
 import lying.fengfeng.foodrecords.ui.FoodRecordsAppViewModel
 import lying.fengfeng.foodrecords.utils.Base64Util
-import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
@@ -95,68 +89,22 @@ class MainActivity : ComponentActivity() {
         }
 
         importLauncher = registerForActivityResult(ImportActivityResultContract()) { contentUriStr ->
-            if (contentUriStr == "Empty") {
-                return@registerForActivityResult
-            }
-
+            if (contentUriStr == "Empty") return@registerForActivityResult
             lifecycleScope.launch {
-                val descriptor = contentResolver.openFileDescriptor(contentUriStr.toUri(), "r")
                 try {
-                    val inputStream = FileInputStream(descriptor?.fileDescriptor)
-                    var lineList: List<List<String>> = listOf()
-                    val foodInfoList = mutableListOf<FoodInfo>()
-                    val reader = csvReader {
-                        charset = "GBK"
+                    val imported = withContext(Dispatchers.IO) {
+                        val entries = contentResolver.openInputStream(contentUriStr.toUri())?.use { CsvBackup.read(it) }
+                            ?: throw IOException("Cannot open backup")
+                        AppRepo.importNewFoodBackup(entries)
                     }
-                    reader.open(inputStream) {
-                        lineList = try {
-                            readAllAsSequence().toList()
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                            listOf()
-                        }
-                    }
-
-                    withContext(Dispatchers.IO) {
-                        for (line in lineList) {
-                            FoodInfo(
-                                uuid = line[0],
-                                foodName = line[1],
-                                foodType = line[2],
-                                productionDate = line[3],
-                                shelfLife = line[4],
-                                expirationDate = line[5],
-                                tips = line[6],
-                                amount = line[7].toInt()
-                            ).also {
-                                foodInfoList.add(it)
-                                appViewModel.addOrUpdateFoodInfo(it)
-                            }
-                            Base64Util.base64ToFile(line[8], AppRepo.getPicturePath(line[0]))
-                        }
-                    }
-
-                    Toast.makeText(this@MainActivity, "+${lineList.size}", Toast.LENGTH_SHORT).show()
-
-                } catch (e: FileNotFoundException) {
-                    e.printStackTrace()
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                } finally {
-                    descriptor?.close()
-                }
-            }
-        }
-
-        lifecycleScope.launch {
-            val canPhoneHome = if ( AppRepo.getPhoneHomePermissionState() == StatisticPermissionState.ALLOWED.ordinal) true else false
-            if ((!BuildConfig.DEBUG) && canPhoneHome) {
-                val uuid = AppRepo.getOrCreateUuid()
-                val openTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
-                try {
-                    Statistic.uploadOpenData(uuid, openTime)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                    appViewModel.appendImportedFoods(imported)
+                    Toast.makeText(this@MainActivity, getString(R.string.backup_import_success, imported.size),
+                        Toast.LENGTH_LONG).show()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, getString(R.string.backup_import_failed),
+                        Toast.LENGTH_LONG).show()
                 }
             }
         }

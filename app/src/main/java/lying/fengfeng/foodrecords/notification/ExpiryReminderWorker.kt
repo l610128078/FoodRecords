@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.notification
 
 import android.app.NotificationChannel
@@ -49,8 +51,19 @@ object ReminderScheduler {
 
     fun catchUp(context: Context) {
         if (!AppRepo.isNotificationEnabled() ||
-            !ExpiryReminderPolicy.shouldCheck(ZonedDateTime.now(), AppRepo.getLastReminderDay())) return
+            !ExpiryReminderPolicy.shouldCheck(ZonedDateTime.now())) return
         WorkManager.getInstance(context).enqueueUniqueWork(CATCH_UP, ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<ExpiryReminderWorker>().build())
+    }
+
+    /**
+     * Called only after a durable inventory write. APPEND_OR_REPLACE preserves
+     * an additional check when an earlier catch-up is already reading inventory.
+     */
+    fun inventoryChanged(context: Context) {
+        if (!AppRepo.isNotificationEnabled() ||
+            !ExpiryReminderPolicy.shouldCheck(ZonedDateTime.now())) return
+        WorkManager.getInstance(context).enqueueUniqueWork(CATCH_UP, ExistingWorkPolicy.APPEND_OR_REPLACE,
             OneTimeWorkRequestBuilder<ExpiryReminderWorker>().build())
     }
 
@@ -68,17 +81,26 @@ object ReminderScheduler {
         val day = now.toLocalDate().toString()
         val manager = NotificationManagerCompat.from(context)
         if (!AppRepo.isNotificationEnabled() || !manager.areNotificationsEnabled() ||
-            !ExpiryReminderPolicy.shouldCheck(now, AppRepo.getLastReminderDay())) return
+            !ExpiryReminderPolicy.shouldCheck(now)) return
 
         val limit = AppRepo.getDaysBeforeNotification().coerceAtLeast(0)
         var near = 0
         var expired = 0
+        val eligibleKeys = mutableSetOf<String>()
         AppRepo.getAllFoodInfo().filter { it.amount > 0 }.forEach { food ->
             val days = ExpiryReminderPolicy.daysUntilExpiry(food.productionDate, food.shelfLife,
                 food.expirationDate, now.toLocalDate(), now.zone) ?: return@forEach
-            if (days < 0) expired++ else if (days <= limit) near++
+            if (days < 0) {
+                expired++
+                eligibleKeys.add(food.uuid)
+            } else if (days <= limit) {
+                near++
+                eligibleKeys.add(food.uuid)
+            }
         }
-        if (near + expired > 0 && AppRepo.isNotificationEnabled()) {
+        val notifiedKeys = AppRepo.getNotifiedExpiryKeys(day)
+        if (ExpiryReminderPolicy.newKeys(eligibleKeys, notifiedKeys).isNotEmpty() &&
+            AppRepo.isNotificationEnabled()) {
             val systemManager = context.getSystemService(NotificationManager::class.java)
             systemManager.createNotificationChannel(NotificationChannel(CHANNEL_ID,
                 context.getString(R.string.notification_option), NotificationManager.IMPORTANCE_DEFAULT))
@@ -100,10 +122,10 @@ object ReminderScheduler {
             if (!manager.areNotificationsEnabled()) return
             try {
                 manager.notify(1, notification)
+                AppRepo.setNotifiedExpiryKeys(day, notifiedKeys + eligibleKeys)
             } catch (_: SecurityException) {
                 return
             }
         }
-        AppRepo.setLastReminderDay(day)
     }
 }

@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui
 
 import android.content.Context
@@ -71,6 +73,14 @@ class FoodRecordsAppViewModel: ViewModel() {
                 list.removeIf { it.uuid == foodInfo.uuid }
                 list.add(foodInfo)
             }
+        }
+    }
+
+    /** The backup transaction already committed these rows; do not insert them a second time. */
+    fun appendImportedFoods(imported: List<FoodInfo>) {
+        imported.forEach { food ->
+            foodInfoList.removeAll { it.uuid == food.uuid }
+            foodInfoList.add(food)
         }
     }
 

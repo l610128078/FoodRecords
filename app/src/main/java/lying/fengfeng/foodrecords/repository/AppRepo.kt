@@ -1,6 +1,7 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.repository
 
-import StatisticPermissionState
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
@@ -11,10 +12,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import lying.fengfeng.foodrecords.backup.CsvBackup
+import java.io.File
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_TYPE_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_SHELF_LIFE_INFO
 import lying.fengfeng.foodrecords.Constants.SP_NAME
+import lying.fengfeng.foodrecords.notification.ReminderScheduler
 import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import lying.fengfeng.foodrecords.entities.FoodTypeInfo
@@ -107,7 +111,45 @@ object AppRepo {
     fun addFoodInfo(foodInfo: FoodInfo) {
         CoroutineScope(Dispatchers.IO).launch {
             foodInfoDao.insert(foodInfo)
+            ReminderScheduler.inventoryChanged(app)
         }
+    }
+
+    /**
+     * Import validated entries as a single DB transaction, never overwriting an
+     * existing inventory row or image. Stage pictures before creating any row.
+     */
+    fun importNewFoodBackup(entries: List<CsvBackup.Entry>): List<FoodInfo> {
+        val staged = File(app.cacheDir, "csv-import-" + java.util.UUID.randomUUID())
+        check(staged.mkdir())
+        val installed = mutableListOf<File>()
+        try {
+            entries.forEach { entry ->
+                entry.photo?.let { File(staged, entry.food.uuid).writeBytes(it) }
+            }
+            foodInfoDB.runInTransaction {
+                val existing = foodInfoDao.getAll().mapTo(HashSet()) { it.uuid }
+                require(entries.none { it.food.uuid in existing || File(getPicturePath(it.food.uuid)).exists() })
+                entries.forEach { entry ->
+                    val picture = File(staged, entry.food.uuid)
+                    if (picture.exists()) {
+                        val target = File(getPicturePath(entry.food.uuid))
+                        check(target.createNewFile())
+                        installed.add(target)
+                        picture.inputStream().use { from -> target.outputStream().use { from.copyTo(it) } }
+                    }
+                    foodInfoDao.insert(entry.food)
+                }
+            }
+        } catch (e: Exception) {
+            installed.forEach { it.delete() }
+            throw e
+        } finally {
+            staged.deleteRecursively()
+        }
+        // A scheduling failure cannot undo the committed import; periodic/foreground checks retry.
+        runCatching { ReminderScheduler.inventoryChanged(app) }
+        return entries.map { it.food }
     }
 
     fun getAllFoodInfo(): List<FoodInfo> {
@@ -116,6 +158,7 @@ object AppRepo {
 
     fun removeFoodInfo(foodInfo: FoodInfo) {
         foodInfoDao.remove(foodInfo)
+        ReminderScheduler.inventoryChanged(app)
     }
 
     fun getAllTypeInfo(): List<FoodTypeInfo> {
@@ -164,12 +207,18 @@ object AppRepo {
 
     fun setDaysBeforeNotification(days: Int) {
         sp.edit().putInt("days_before_notification", days).apply()
+        ReminderScheduler.inventoryChanged(app)
     }
 
-    fun getLastReminderDay(): String = sp.getString("last_reminder_day", "") ?: ""
+    fun getNotifiedExpiryKeys(day: String): Set<String> =
+        if (sp.getString("expiry_notified_date", "") == day)
+            sp.getStringSet("expiry_notified_items", emptySet())?.toSet() ?: emptySet()
+        else emptySet()
 
-    fun setLastReminderDay(day: String) {
-        sp.edit().putString("last_reminder_day", day).apply()
+    fun setNotifiedExpiryKeys(day: String, keys: Set<String>) {
+        // Keep date and keys in one atomic preferences edit. Never reuse the mutable set.
+        sp.edit().putString("expiry_notified_date", day)
+            .putStringSet("expiry_notified_items", keys.toSet()).apply()
     }
 
     fun setDateFormat(format: String) {
@@ -211,24 +260,6 @@ object AppRepo {
 
     fun isExtraColumnLayout(): Boolean {
         return sp.getBoolean("is_extra_column_layout", false)
-    }
-
-    fun setPhoneHomePermissionState(state: Int) {
-        sp.edit().putInt("phone_home_permission_state", state).apply()
-    }
-
-    fun getPhoneHomePermissionState(): Int {
-        return sp.getInt("phone_home_permission_state", StatisticPermissionState.INIT.ordinal)
-    }
-
-    fun getOrCreateUuid(): String {
-        val uuid = sp.getString("uuid", null)
-        if (uuid != null) {
-            return uuid
-        }
-        val newUuid = java.util.UUID.randomUUID().toString()
-        sp.edit().putString("uuid", newUuid).apply()
-        return newUuid
     }
 
     private fun addInitializedData() {

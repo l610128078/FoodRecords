@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components.insertionDialog
 
 import android.widget.Toast
@@ -89,8 +91,8 @@ import lying.fengfeng.foodrecords.ui.LocalScreenParams
 import lying.fengfeng.foodrecords.ui.components.insertionDialog.InsertionDialogViewModel.CameraStatus
 import lying.fengfeng.foodrecords.ui.components.NumberPickerWithButtons
 import lying.fengfeng.foodrecords.utils.DateUtil
-import lying.fengfeng.foodrecords.utils.DateUtil.dateWithFormat
-import lying.fengfeng.foodrecords.utils.DateUtil.todayMillis
+import lying.fengfeng.foodrecords.utils.DateUtil.pickerDateWithFormat
+import lying.fengfeng.foodrecords.utils.DateUtil.pickerTodayMillis
 import lying.fengfeng.foodrecords.utils.EffectUtil
 import java.io.File
 import androidx.compose.ui.res.stringResource
@@ -144,7 +146,7 @@ fun InsertionDialog(
         }
     }
 
-    val datePickerState = rememberDatePickerState(todayMillis())
+    val datePickerState = rememberDatePickerState(pickerTodayMillis())
     var openDialog by remember { mutableStateOf(false) }
     var tipsInputShown by remember { mutableStateOf(false) }
 
@@ -343,13 +345,13 @@ fun InsertionDialog(
                                                     datePickerState.selectedDateMillis?.also {
                                                         if (isExpireDate) {
                                                             expirationDate =
-                                                                dateWithFormat(
+                                                                pickerDateWithFormat(
                                                                     it,
                                                                     AppRepo.getDateFormat()
                                                                 )
                                                         } else {
                                                             productionDate =
-                                                                dateWithFormat(
+                                                                pickerDateWithFormat(
                                                                     it,
                                                                     AppRepo.getDateFormat()
                                                                 )

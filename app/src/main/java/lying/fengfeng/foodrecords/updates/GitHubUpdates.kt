@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.updates
 
 import okhttp3.OkHttpClient
@@ -34,20 +36,29 @@ object GitHubUpdates {
             val cap = 4L * 1024 * 1024
             if (source.request(cap + 1)) throw IOException("GitHub response too large")
             val json = JSONArray(source.readUtf8())
-            return (0 until json.length()).mapNotNull { index ->
-                val item = json.optJSONObject(index) ?: return@mapNotNull null
-                if (item.optBoolean("draft", true)) return@mapNotNull null
-                val tag = item.optString("tag_name")
-                val version = ReleaseVersion.parse(tag) ?: return@mapNotNull null
-                val beta = item.optBoolean("prerelease", false) || version.pre.isNotEmpty()
-                if (beta && !includeBeta) return@mapNotNull null
-                // Only advertise releases with an APK attachment.
-                val assets = item.optJSONArray("assets") ?: return@mapNotNull null
-                if ((0 until assets.length()).none { n ->
-                    assets.optJSONObject(n)?.optString("name")?.endsWith(".apk", ignoreCase = true) == true
-                }) return@mapNotNull null
-                Release(tag, version, item.optString("body").take(1000), beta)
-            }.maxByOrNull { it.version }
+            return selectLatest(json, includeBeta)
         }
     }
+
+    /** Strictly select only published, uploaded, nonempty fork APKs matching their tag. */
+    fun selectLatest(json: JSONArray, includeBeta: Boolean): Release? =
+        (0 until json.length()).mapNotNull { index ->
+            val item = json.optJSONObject(index) ?: return@mapNotNull null
+            if (item.optBoolean("draft", true)) return@mapNotNull null
+            val tag = item.optString("tag_name")
+            val version = ReleaseVersion.parse(tag) ?: return@mapNotNull null
+            val beta = item.optBoolean("prerelease", false) || version.pre.isNotEmpty()
+            if (beta && !includeBeta) return@mapNotNull null
+            val expectedAsset = "FoodRecords-${tag.removePrefix("v")}.apk"
+            val assets = item.optJSONArray("assets") ?: return@mapNotNull null
+            if ((0 until assets.length()).none { n ->
+                val asset = assets.optJSONObject(n) ?: return@none false
+                asset.optString("name") == expectedAsset &&
+                    asset.optString("state") == "uploaded" && asset.optLong("size", 0) > 0
+            }) return@mapNotNull null
+            Release(tag, version, item.optString("body").take(1000), beta)
+        }.maxByOrNull { it.version }
+
+    fun isNewer(release: Release, installed: ReleaseVersion): Boolean = release.version > installed
+
 }
