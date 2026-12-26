@@ -8,7 +8,8 @@ Community fork maintained at https://github.com/l610128078/FoodRecords
 Modified by l610128078's project, December 2026.
 Changes include offline barcode entry, calendar-based expiry reminder scheduling,
 GitHub release checks, an independent Android application identity and version/signing
-policy, removal of upstream network analytics, and validated CSV migration.
+policy, removal of upstream network analytics, validated CSV migration,
+and opt-in family inventory synchronization with a durable offline outbox.
 This fork is not the original author's signed distribution.
 
 Modified files are identified in the repository's version history and the
@@ -54,9 +55,47 @@ file list below. Source file notices identify modifications to Kotlin code.
 - docs/cloud-sync-plan.md
 - docs/release-signing.md
 - version.properties
+- app/src/androidTest/java/lying/fengfeng/foodrecords/sync/FamilyStoreTest.kt
+- app/src/main/assets/NOTICE
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilyCredentials.kt
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilyProtocol.kt
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilyStore.kt
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilySync.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/FoodRecordsApp.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/AppBars.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCard.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCardNew.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/settings/options/FamilySyncOption.kt
+- app/src/test/java/lying/fengfeng/foodrecords/sync/FamilyProtocolTest.kt
+- .github/workflows/family-instrumentation.yml
+- app/src/main/java/lying/fengfeng/foodrecords/ui/dice/RollScreen.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/insertionDialog/IconButtonRow.kt
 
 Receipt OCR (optional): Google ML Kit bundled Chinese Text Recognition v2,
 com.google.mlkit:text-recognition-chinese:16.0.1. ML Kit SDK and model are
 distributed under Google's applicable terms (https://developers.google.com/ml-kit/terms),
 not the FoodRecords Apache License. Receipt images/text are recognized on device;
 the SDK may send usage and diagnostic metrics to Google. See docs/receipt-import.md.
+
+Food storage catalog Android feature (December 2026): curated data reference,
+strict local matching, optional secure whole snapshot refresh, offline cache,
+explicit reference confirmation and original source links. No actual date inference.
+Modified/new files:
+- NOTICE
+- app/src/main/assets/NOTICE
+- app/src/main/assets/food_catalog_v1.json
+- app/src/main/java/lying/fengfeng/foodrecords/catalog/CatalogCache.kt
+- app/src/main/java/lying/fengfeng/foodrecords/catalog/FoodCatalog.kt
+- app/src/main/java/lying/fengfeng/foodrecords/catalog/FoodCatalogRepository.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/catalog/FoodCatalogSuggestion.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/insertionDialog/InsertionDialog.kt
+- app/src/main/res/values-zh-rCN/strings.xml
+- app/src/main/res/values/strings.xml
+- app/src/test/java/lying/fengfeng/foodrecords/catalog/FoodCatalogTest.kt
+- docs/food-catalog-android.md
+
+Additional catalog safety review changes: remote unverified references view-only;
+conservative earlier date-only reminders, visible reference labels and source
+provenance retained. Modified inventory-card files:
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCard.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCardNew.kt

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import lying.fengfeng.foodrecords.ui.settings.options.AboutAppOption
+import lying.fengfeng.foodrecords.ui.settings.options.FamilySyncOption
 import lying.fengfeng.foodrecords.ui.settings.options.DateFormatOption
 import lying.fengfeng.foodrecords.ui.settings.options.FoodTypeOption
 import lying.fengfeng.foodrecords.ui.settings.options.NotificationOption
@@ -73,6 +74,8 @@ fun SettingsScreen(
             titleFontSize = titleFontSize,
             titlePadding = titlePadding
         )
+
+        FamilySyncOption()
 
         // 关于应用
         AboutAppOption(

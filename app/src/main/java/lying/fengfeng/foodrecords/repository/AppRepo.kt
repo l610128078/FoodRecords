@@ -12,13 +12,17 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import lying.fengfeng.foodrecords.backup.CsvBackup
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import lying.fengfeng.foodrecords.sync.FamilySync
+import lying.fengfeng.foodrecords.sync.InventoryScope
 import java.io.File
+import lying.fengfeng.foodrecords.backup.CsvBackup
+import lying.fengfeng.foodrecords.notification.ReminderScheduler
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_TYPE_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_SHELF_LIFE_INFO
 import lying.fengfeng.foodrecords.Constants.SP_NAME
-import lying.fengfeng.foodrecords.notification.ReminderScheduler
 import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import lying.fengfeng.foodrecords.entities.FoodTypeInfo
@@ -34,6 +38,13 @@ object AppRepo {
 
     private lateinit var foodInfoDB: FoodInfoDatabase
     private lateinit var foodInfoDao: FoodInfoDao
+    private val inventoryVersion = MutableStateFlow(0L)
+    val inventoryChanges = inventoryVersion.asStateFlow()
+
+    fun notifyInventoryChanged(scheduleReminder: Boolean = true) {
+        synchronized(inventoryVersion) { inventoryVersion.value++ }
+        if (scheduleReminder) runCatching { ReminderScheduler.inventoryChanged(app) }
+    }
 
     private lateinit var typeInfoDB: FoodTypeInfoDatabase
     private lateinit var typeInfoDao: FoodTypeInfoDao
@@ -104,22 +115,57 @@ object AppRepo {
         checkVersionUpdateAndResetUITried()
     }
 
-    fun getPicturePath(uuid: String): String {
-        return app.filesDir.absolutePath + "/" + uuid
+    internal fun inventoryScope(): InventoryScope = FamilySync.capture()
+
+    fun getPicturePath(uuid: String): String = getPicturePath(uuid, inventoryScope())
+
+    internal fun getPicturePath(uuid: String, scope: InventoryScope): String {
+        return scope.family?.picturePath(uuid) ?: File(app.filesDir, uuid).absolutePath
     }
 
-    fun addFoodInfo(foodInfo: FoodInfo) {
-        CoroutineScope(Dispatchers.IO).launch {
-            foodInfoDao.insert(foodInfo)
-            ReminderScheduler.inventoryChanged(app)
+    internal fun getPersonalFoodInfo(): List<FoodInfo> = foodInfoDao.getAll()
+
+    // All callers use IO. Family writes commit record and durable queue together.
+    internal fun addFoodInfo(foodInfo: FoodInfo, scope: InventoryScope, expected: FoodInfo? = null) {
+        FamilySync.access(scope) { family ->
+            if (family != null) family.put(foodInfo, expected) else foodInfoDao.insert(foodInfo)
         }
+        notifyInventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
     }
 
-    /**
-     * Import validated entries as a single DB transaction, never overwriting an
-     * existing inventory row or image. Stage pictures before creating any row.
-     */
-    fun importNewFoodBackup(entries: List<CsvBackup.Entry>): List<FoodInfo> {
+    internal fun importNewFoodBackup(entries: List<CsvBackup.Entry>, scope: InventoryScope): List<FoodInfo> {
+        val result = FamilySync.access(scope) { family ->
+            if (family != null) family.importBackup(entries) else importPersonalBackup(entries, scope)
+        }
+        notifyInventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
+        return result
+    }
+
+    /** Receipt imports never sync camera bytes; stable IDs make an identical retry harmless. */
+    internal fun importReceipt(entries: List<CsvBackup.Entry>, scope: InventoryScope, sharedConsent: Boolean) {
+        require(entries.isNotEmpty() && entries.size <= 200 && entries.map { it.food.uuid }.distinct().size == entries.size)
+        require(entries.all { it.photo == null && it.food.productionDate == "0" && it.food.shelfLife == "0" })
+        FamilySync.access(scope) { family ->
+            if (family != null) {
+                require(sharedConsent)
+                family.importReceipt(entries.map { it.food }, sharedConsent)
+            } else foodInfoDB.runInTransaction {
+                val previous = foodInfoDao.getAll().associateBy { it.uuid }
+                val existing = entries.mapNotNull { previous[it.food.uuid] }
+                if (existing.isNotEmpty()) require(existing.size == entries.size && entries.all { previous[it.food.uuid] == it.food })
+                else entries.forEach { entry ->
+                    require(!File(getPicturePath(entry.food.uuid, scope)).exists())
+                    foodInfoDao.insert(entry.food)
+                }
+            }
+        }
+        notifyInventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
+    }
+
+    private fun importPersonalBackup(entries: List<CsvBackup.Entry>, scope: InventoryScope): List<FoodInfo> {
         val staged = File(app.cacheDir, "csv-import-" + java.util.UUID.randomUUID())
         check(staged.mkdir())
         val installed = mutableListOf<File>()
@@ -129,11 +175,11 @@ object AppRepo {
             }
             foodInfoDB.runInTransaction {
                 val existing = foodInfoDao.getAll().mapTo(HashSet()) { it.uuid }
-                require(entries.none { it.food.uuid in existing || File(getPicturePath(it.food.uuid)).exists() })
+                require(entries.none { it.food.uuid in existing || File(getPicturePath(it.food.uuid, scope)).exists() })
                 entries.forEach { entry ->
                     val picture = File(staged, entry.food.uuid)
                     if (picture.exists()) {
-                        val target = File(getPicturePath(entry.food.uuid))
+                        val target = File(getPicturePath(entry.food.uuid, scope))
                         check(target.createNewFile())
                         installed.add(target)
                         picture.inputStream().use { from -> target.outputStream().use { from.copyTo(it) } }
@@ -147,18 +193,37 @@ object AppRepo {
         } finally {
             staged.deleteRecursively()
         }
-        // A scheduling failure cannot undo the committed import; periodic/foreground checks retry.
-        runCatching { ReminderScheduler.inventoryChanged(app) }
         return entries.map { it.food }
     }
 
-    fun getAllFoodInfo(): List<FoodInfo> {
-        return foodInfoDao.getAll()
+    fun getAllFoodInfo(): List<FoodInfo> = getAllFoodInfo(inventoryScope())
+    internal fun getAllFoodInfo(scope: InventoryScope): List<FoodInfo> =
+        FamilySync.access(scope) { family -> family?.list() ?: foodInfoDao.getAll() }
+
+    internal fun removeFoodInfo(foodInfo: FoodInfo, scope: InventoryScope) {
+        FamilySync.access(scope) { family ->
+            if (family != null) family.delete(foodInfo.uuid, foodInfo) else foodInfoDao.remove(foodInfo)
+            // Family pictures are retained while an offline deletion or conflict is unresolved.
+            if (family == null) File(getPicturePath(foodInfo.uuid, scope)).delete()
+        }
+        notifyInventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
     }
 
-    fun removeFoodInfo(foodInfo: FoodInfo) {
-        foodInfoDao.remove(foodInfo)
-        ReminderScheduler.inventoryChanged(app)
+    internal fun changeQuantity(foodInfo: FoodInfo, delta: Int, scope: InventoryScope) {
+        FamilySync.access(scope) { family ->
+            if (family != null) family.quantity(foodInfo.uuid, delta)
+            else foodInfoDao.getAll().firstOrNull { it.uuid == foodInfo.uuid }?.let { current ->
+                val amount = current.amount.toLong() + delta
+                if (amount in 1..Int.MAX_VALUE.toLong()) foodInfoDao.insert(current.copy(amount = amount.toInt()))
+                else if (amount == 0L) {
+                    foodInfoDao.remove(current)
+                    File(getPicturePath(current.uuid, scope)).delete()
+                }
+            }
+        }
+        notifyInventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
     }
 
     fun getAllTypeInfo(): List<FoodTypeInfo> {
@@ -210,15 +275,20 @@ object AppRepo {
         ReminderScheduler.inventoryChanged(app)
     }
 
-    fun getNotifiedExpiryKeys(day: String): Set<String> =
-        if (sp.getString("expiry_notified_date", "") == day)
-            sp.getStringSet("expiry_notified_items", emptySet())?.toSet() ?: emptySet()
-        else emptySet()
+    private fun notificationSuffix(scope: InventoryScope): String =
+        scope.stableKey?.let { "_$it" } ?: ""
 
-    fun setNotifiedExpiryKeys(day: String, keys: Set<String>) {
-        // Keep date and keys in one atomic preferences edit. Never reuse the mutable set.
-        sp.edit().putString("expiry_notified_date", day)
-            .putStringSet("expiry_notified_items", keys.toSet()).apply()
+    internal fun getNotifiedExpiryKeys(day: String, scope: InventoryScope): Set<String> {
+        val suffix = notificationSuffix(scope)
+        return if (sp.getString("expiry_notified_date$suffix", "") == day)
+            sp.getStringSet("expiry_notified_items$suffix", emptySet())?.toSet() ?: emptySet()
+        else emptySet()
+    }
+
+    internal fun setNotifiedExpiryKeys(day: String, keys: Set<String>, scope: InventoryScope) {
+        val suffix = notificationSuffix(scope)
+        sp.edit().putString("expiry_notified_date$suffix", day)
+            .putStringSet("expiry_notified_items$suffix", keys.toSet()).apply()
     }
 
     fun setDateFormat(format: String) {

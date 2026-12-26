@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components
 
 import androidx.compose.foundation.layout.Box
@@ -11,6 +13,10 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.ImportExport
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
+import lying.fengfeng.foodrecords.sync.FamilySync
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.BottomAppBar
@@ -57,11 +63,18 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
+fun FoodRecordsTopBar(title: String, inventoryActionsEnabled: Boolean = true, receiptOnClick: () -> Unit = {}) {
 
     val activity = LocalContext.current as MainActivity
     var currentDate by remember { mutableStateOf(getCurrentDate()) }
     var isDropdownMenuExpanded by remember { mutableStateOf(false) }
+    var confirmFamilyImport by remember { mutableStateOf(false) }
+    if (confirmFamilyImport) {
+        AlertDialog(onDismissRequest = { confirmFamilyImport = false }, title = { Text(stringResource(R.string.family_csv_title)) },
+            text = { Text(stringResource(R.string.family_csv_confirm)) },
+            confirmButton = { TextButton(onClick = { confirmFamilyImport = false; activity.launchInventoryImport() }) { Text(stringResource(R.string.family_continue)) } },
+            dismissButton = { TextButton(onClick = { confirmFamilyImport = false }) { Text(stringResource(R.string.family_cancel)) } })
+    }
 
 
     TopAppBar(
@@ -83,7 +96,7 @@ fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(text = currentDate, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                IconButton(onClick = { isDropdownMenuExpanded = !isDropdownMenuExpanded }) {
+                IconButton(onClick = { isDropdownMenuExpanded = !isDropdownMenuExpanded }, enabled = inventoryActionsEnabled) {
                     Icon(imageVector = Icons.Outlined.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 DropdownMenu(
@@ -94,6 +107,7 @@ fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
                 ) {
                     DropdownMenuItem(
                         text = { Text(text = activity.getString(R.string.receipt_import)) },
+                        enabled = inventoryActionsEnabled,
                         onClick = {
                             isDropdownMenuExpanded = false
                             receiptOnClick()
@@ -108,7 +122,8 @@ fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
                             }
                         },
                         onClick = {
-                            activity.importLauncher.launch("")
+                            isDropdownMenuExpanded = false
+                            if (FamilySync.capture().family != null) confirmFamilyImport = true else activity.launchInventoryImport()
                         }
                     )
                     DropdownMenuItem(
@@ -120,7 +135,8 @@ fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
                             }
                         },
                         onClick = {
-                            activity.exportLauncher.launch("")
+                            isDropdownMenuExpanded = false
+                            activity.launchInventoryExport()
                         }
                     )
                 }
@@ -130,13 +146,9 @@ fun FoodRecordsTopBar(title: String, receiptOnClick: () -> Unit = {}) {
     )
 
     LaunchedEffect(key1 = Unit) {
-        CoroutineScope(Dispatchers.IO).launch {
-            while (true) {
-                delay(1000)
-                withContext(Dispatchers.Main) {
-                    currentDate = getCurrentDate()
-                }
-            }
+        while (true) {
+            delay(1000)
+            currentDate = getCurrentDate()
         }
     }
 }

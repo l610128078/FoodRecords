@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -62,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import lying.fengfeng.foodrecords.MainActivity
 import lying.fengfeng.foodrecords.R
+import lying.fengfeng.foodrecords.catalog.FoodCatalog
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import lying.fengfeng.foodrecords.ext.scaleToHalfScreenWidth
 import lying.fengfeng.foodrecords.repository.AppRepo
@@ -186,17 +189,8 @@ fun FoodInfoCardNew(
                             onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    if (foodInfo.amount > 1) {
-                                        foodInfo.amount -= 1
-                                        appViewModel.updateFoodInfo(foodInfo)
-                                        launch(Dispatchers.Main) {
-                                            isAmountAnimating = true
-                                        }
-                                    } else {
-                                        deleteFood(appViewModel, foodInfo)
-                                    }
-                                }
+                                appViewModel.changeFoodQuantity(foodInfo, -1)
+                                isAmountAnimating = true
                             }
                         )
 
@@ -213,13 +207,8 @@ fun FoodInfoCardNew(
                             onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    foodInfo.amount += 1
-                                    appViewModel.updateFoodInfo(foodInfo)
-                                    launch(Dispatchers.Main) {
-                                        isAmountAnimating = true
-                                    }
-                                }
+                                appViewModel.changeFoodQuantity(foodInfo, 1)
+                                isAmountAnimating = true
                             }
                         )
 
@@ -254,9 +243,7 @@ fun FoodInfoCardNew(
                             onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    deleteFood(appViewModel, foodInfo)
-                                }
+                                deleteFood(appViewModel, foodInfo)
                             }
                         )
                     }
@@ -426,6 +413,13 @@ fun FoodInfoCardNew(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                 }
+                if (FoodCatalog.hasReferenceReminder(foodInfo.tips, foodInfo.expirationDate)) {
+                    Text(
+                        text = stringResource(R.string.catalog_inventory_reference),
+                        fontSize = 11.sp,
+                        color = expiredTextColor
+                    )
+                }
             }
         }
     }
@@ -470,8 +464,8 @@ fun FoodInfoCardNew(
             onDismiss = {
                 isEditing = false
             },
-            onFoodInfoCreated = {
-                appViewModel.addOrUpdateFoodInfo(it)
+            onFoodInfoCreated = { food, expected, inventory ->
+                appViewModel.saveDialogFood(food, expected, inventory)
             },
             existedFoodInfo = foodInfo
         )

@@ -9,12 +9,16 @@ import lying.fengfeng.foodrecords.notification.ScreenOnReceiver
 import lying.fengfeng.foodrecords.notification.ReminderScheduler
 import androidx.core.content.ContextCompat
 import lying.fengfeng.foodrecords.repository.AppRepo
+import lying.fengfeng.foodrecords.sync.FamilySync
+import lying.fengfeng.foodrecords.catalog.FoodCatalogRepository
 
 
 class FoodRecordsApplication: Application() {
     override fun onCreate() {
         super.onCreate()
         AppRepo.init(this)
+        FamilySync.initialize(this)
+        FoodCatalogRepository.bindOriginProvider { FamilySync.view.value.origin.takeIf { it.isNotBlank() } }
 
         val screenOnReceiver = ScreenOnReceiver()
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON)

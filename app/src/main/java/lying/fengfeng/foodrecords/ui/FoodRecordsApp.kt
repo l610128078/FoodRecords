@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui
 
 import android.content.Context
@@ -9,6 +11,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import lying.fengfeng.foodrecords.sync.FamilySync
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -41,10 +51,24 @@ fun FoodRecordsApp() {
 
     var showDialog by remember { appViewModel.isDialogShown }
     var showSearchDialog by remember { appViewModel.isSearchDialogShown }
-    var showReceipt by rememberSaveable { mutableStateOf(false) }
 
-    val navController = rememberNavController()
     val context = LocalContext.current
+    val generation by FamilySync.scope.collectAsState()
+    val syncView by FamilySync.view.collectAsState()
+    val loaded = appViewModel.renderedGeneration.value == generation
+    val ready = loaded && !appViewModel.inventoryLoadFailed.value
+    val mutationFailed = stringResource(R.string.family_write_failed)
+    val cacheError = stringResource(R.string.family_cache_error)
+    LaunchedEffect(appViewModel.inventoryLoadFailed.value) {
+        if (appViewModel.inventoryLoadFailed.value) android.widget.Toast.makeText(context, cacheError, android.widget.Toast.LENGTH_LONG).show()
+    }
+    LaunchedEffect(appViewModel.mutationError.value) {
+        if (appViewModel.mutationError.value) {
+            appViewModel.mutationError.value = false
+            // handled below once SnackbarHostState exists
+            android.widget.Toast.makeText(context, mutationFailed, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
 
     val screenParams by remember { mutableStateOf(ScreenParams()) }
     val snackBarHostState = remember { SnackbarHostState() }
@@ -61,28 +85,40 @@ fun FoodRecordsApp() {
     FoodRecordsTheme(
         themeOption = themeOption
     ) {
+        key(generation) {
+        var receiptGeneration by rememberSaveable { mutableStateOf<String?>(null) }
+        val receiptInventory = remember(receiptGeneration) { AppRepo.inventoryScope().takeIf { it.generation == receiptGeneration } }
+        val navController = rememberNavController()
         CompositionLocalProvider(LocalScreenParams provides screenParams, LocalActivityContext provides context) {
             Scaffold(
                 snackbarHost = {
                     SnackbarHost(hostState = snackBarHostState)
                 },
                 topBar = {
-                    FoodRecordsTopBar(context.getString(R.string.app_name), receiptOnClick = { showReceipt = true })
+                    FoodRecordsTopBar(syncView.member?.familyName ?: context.getString(R.string.app_name),
+                        inventoryActionsEnabled = ready, receiptOnClick = {
+                            if (ready) receiptGeneration = AppRepo.inventoryScope().generation
+                        })
                 },
                 bottomBar = {
-                    FoodRecordsBottomBar(
+                    if (loaded) FoodRecordsBottomBar(
                         navController = navController,
                         fabOnClick = {
-                            showDialog = true
+                            if (ready) showDialog = true
                             EffectUtil.playSoundEffect(context)
                             EffectUtil.playVibrationEffect(context)
                         },
                         searchFabOnClick = {
-                            showSearchDialog = true
+                            if (ready) showSearchDialog = true
                         }
                     )
                 }
             ) { paddingValues ->
+                if (!loaded) {
+                    Box(Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.family_loading))
+                    }
+                } else {
                 FoodRecordsNavHost(
                     navController = navController,
                     snackBarHostState = snackBarHostState,
@@ -98,19 +134,19 @@ fun FoodRecordsApp() {
                         onDismiss = {
                             showDialog = false
                         },
-                        onFoodInfoCreated = {
-                            appViewModel.addOrUpdateFoodInfo(it)
+                        onFoodInfoCreated = { food, expected, inventory ->
+                            appViewModel.saveDialogFood(food, expected, inventory)
                         }
                     )
                 }
 
-                if (showReceipt) {
+                if (receiptInventory != null && receiptInventory.generation == generation) {
                     ReceiptImportDialog(
-                        onDismiss = { showReceipt = false },
-                        saveEntries = { entries ->
+                        onDismiss = { receiptGeneration = null },
+                        sharedInventory = receiptInventory.family != null,
+                        saveEntries = { entries, sharedConsent ->
                             // Save atomically through the repository, not individual optimistic UI inserts.
-                            val imported = withContext(Dispatchers.IO) { AppRepo.importNewFoodBackup(entries) }
-                            appViewModel.appendImportedFoods(imported)
+                            withContext(Dispatchers.IO) { AppRepo.importReceipt(entries, receiptInventory, sharedConsent) }
                         }
                     )
                 }
@@ -128,6 +164,9 @@ fun FoodRecordsApp() {
                 }
             }
         }
+    }
+}
+
     }
 }
 

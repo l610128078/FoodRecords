@@ -10,6 +10,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import lying.fengfeng.foodrecords.sync.FamilySync
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,6 +32,8 @@ class FoodRecordsAppViewModel: ViewModel() {
     var isSearchDialogShown: MutableState<Boolean> = mutableStateOf(false)
 
     var foodInfoList = mutableStateListOf<FoodInfo>()
+    val renderedGeneration = mutableStateOf("")
+    val inventoryLoadFailed = mutableStateOf(false)
     var foodTypeList = mutableStateListOf<FoodTypeInfo>()
     var shelfLifeList = mutableStateListOf<ShelfLifeInfo>()
     var isNotificationEnabled = mutableStateOf(false)
@@ -44,12 +50,23 @@ class FoodRecordsAppViewModel: ViewModel() {
     var filterStr: MutableState<String?> = mutableStateOf(null)
 
     init {
-        CoroutineScope(Dispatchers.Main).launch {
-            foodInfoList.addAll(
-                withContext(Dispatchers.IO) {
-                    AppRepo.getAllFoodInfo()
+        viewModelScope.launch {
+            var currentGeneration = FamilySync.scope.value
+            combine(AppRepo.inventoryChanges, FamilySync.scope) { version, scope -> version to scope }.collectLatest { (_, generation) ->
+                if (generation != currentGeneration) { foodInfoList.clear(); currentGeneration = generation; isDialogShown.value = false; isSearchDialogShown.value = false }
+                val snapshot = try { withContext(Dispatchers.IO) { AppRepo.getAllFoodInfo() } } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    null
                 }
-            )
+                if (generation == FamilySync.scope.value) {
+                    foodInfoList.clear()
+                    if (snapshot != null) foodInfoList.addAll(snapshot)
+                    inventoryLoadFailed.value = snapshot == null
+                    renderedGeneration.value = generation
+                }
+            }
+        }
+        CoroutineScope(Dispatchers.Main).launch {
             foodTypeList.addAll(
                 withContext(Dispatchers.IO) {
                     AppRepo.getAllTypeInfo()
@@ -64,23 +81,29 @@ class FoodRecordsAppViewModel: ViewModel() {
         }
     }
 
-    fun addOrUpdateFoodInfo(foodInfo: FoodInfo) {
-        AppRepo.addFoodInfo(foodInfo)
-        foodInfoList.also { list ->
-            if (!list.any { it.uuid == foodInfo.uuid}) {
-                list.add(foodInfo)
-            } else {
-                list.removeIf { it.uuid == foodInfo.uuid }
-                list.add(foodInfo)
-            }
-        }
-    }
+    private val writeDispatcher = Dispatchers.IO.limitedParallelism(1)
+    val mutationError = mutableStateOf(false)
 
-    /** The backup transaction already committed these rows; do not insert them a second time. */
-    fun appendImportedFoods(imported: List<FoodInfo>) {
-        imported.forEach { food ->
-            foodInfoList.removeAll { it.uuid == food.uuid }
-            foodInfoList.add(food)
+    fun addOrUpdateFoodInfo(foodInfo: FoodInfo, expected: FoodInfo? = null) = mutate { scope -> AppRepo.addFoodInfo(foodInfo, scope, expected) }
+
+    internal suspend fun saveDialogFood(foodInfo: FoodInfo, expected: FoodInfo?,
+                                        inventory: lying.fengfeng.foodrecords.sync.InventoryScope): Boolean =
+        try {
+            withContext(writeDispatcher) { AppRepo.addFoodInfo(foodInfo, inventory, expected) }
+            true
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            false
+        }
+
+    private fun mutate(block: (lying.fengfeng.foodrecords.sync.InventoryScope) -> Unit) {
+        val scope = AppRepo.inventoryScope()
+        viewModelScope.launch {
+            try { withContext(writeDispatcher) { block(scope) } }
+            catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                mutationError.value = true
+            }
         }
     }
 
@@ -103,10 +126,9 @@ class FoodRecordsAppViewModel: ViewModel() {
         }
     }
 
-    fun removeFoodInfo(foodInfo: FoodInfo) {
-        foodInfoList.remove(foodInfo)
-        AppRepo.removeFoodInfo(foodInfo)
-    }
+    fun removeFoodInfo(foodInfo: FoodInfo) = mutate { scope -> AppRepo.removeFoodInfo(foodInfo, scope) }
+
+    fun changeFoodQuantity(foodInfo: FoodInfo, delta: Int) = mutate { scope -> AppRepo.changeQuantity(foodInfo, delta, scope) }
 
     fun removeFoodTypeInfo(foodTypeInfo: FoodTypeInfo) {
         foodTypeList.remove(foodTypeInfo)
@@ -118,15 +140,7 @@ class FoodRecordsAppViewModel: ViewModel() {
         AppRepo.removeShelfLifeInfo(shelfLifeInfo)
     }
 
-    fun updateFoodInfo(foodInfo: FoodInfo) {
-        foodInfoList.also {
-            if (it.contains(foodInfo)) {
-                it.remove(foodInfo)
-                it.add(foodInfo)
-                AppRepo.addFoodInfo(foodInfo)
-            }
-        }
-    }
+    fun updateFoodInfo(foodInfo: FoodInfo) = addOrUpdateFoodInfo(foodInfo)
 
     fun updateDaysBeforeNotification(days: Int) {
         daysBeforeNotification.value = days
