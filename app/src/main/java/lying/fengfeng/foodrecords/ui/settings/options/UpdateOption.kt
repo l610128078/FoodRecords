@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.settings.options
 
 import android.content.Intent
@@ -52,7 +54,7 @@ fun GitHubUpdateOption() {
                     when {
                         release == null -> status = R.string.update_no_release
                         current == null -> status = R.string.update_unknown_version
-                        release.version > current -> result = release
+                        GitHubUpdates.isNewer(release, current) -> result = release
                         else -> status = R.string.update_current
                     }
                 } catch (e: CancellationException) { throw e }

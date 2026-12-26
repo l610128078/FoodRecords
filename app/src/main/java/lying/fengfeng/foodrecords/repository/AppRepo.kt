@@ -1,6 +1,7 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.repository
 
-import StatisticPermissionState
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import lying.fengfeng.foodrecords.sync.FamilySync
 import lying.fengfeng.foodrecords.sync.InventoryScope
 import java.io.File
+import lying.fengfeng.foodrecords.backup.CsvBackup
+import lying.fengfeng.foodrecords.notification.ReminderScheduler
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_TYPE_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_SHELF_LIFE_INFO
@@ -38,7 +41,10 @@ object AppRepo {
     private val inventoryVersion = MutableStateFlow(0L)
     val inventoryChanges = inventoryVersion.asStateFlow()
 
-    @Synchronized fun notifyInventoryChanged() { inventoryVersion.value++ }
+    fun notifyInventoryChanged() {
+        synchronized(inventoryVersion) { inventoryVersion.value++ }
+        runCatching { ReminderScheduler.inventoryChanged(app) }
+    }
 
     private lateinit var typeInfoDB: FoodTypeInfoDatabase
     private lateinit var typeInfoDao: FoodTypeInfoDao
@@ -120,12 +126,52 @@ object AppRepo {
     internal fun getPersonalFoodInfo(): List<FoodInfo> = foodInfoDao.getAll()
 
     // All callers use IO. Family writes commit record and durable queue together.
-    internal fun addFoodInfo(foodInfo: FoodInfo, scope: InventoryScope) {
+    internal fun addFoodInfo(foodInfo: FoodInfo, scope: InventoryScope, expected: FoodInfo? = null) {
         FamilySync.access(scope) { family ->
-            if (family != null) family.put(foodInfo) else foodInfoDao.insert(foodInfo)
+            if (family != null) family.put(foodInfo, expected) else foodInfoDao.insert(foodInfo)
         }
         notifyInventoryChanged()
         FamilySync.inventoryChanged()
+    }
+
+    internal fun importNewFoodBackup(entries: List<CsvBackup.Entry>, scope: InventoryScope): List<FoodInfo> {
+        val result = FamilySync.access(scope) { family ->
+            if (family != null) family.importBackup(entries) else importPersonalBackup(entries, scope)
+        }
+        notifyInventoryChanged()
+        FamilySync.inventoryChanged()
+        return result
+    }
+
+    private fun importPersonalBackup(entries: List<CsvBackup.Entry>, scope: InventoryScope): List<FoodInfo> {
+        val staged = File(app.cacheDir, "csv-import-" + java.util.UUID.randomUUID())
+        check(staged.mkdir())
+        val installed = mutableListOf<File>()
+        try {
+            entries.forEach { entry ->
+                entry.photo?.let { File(staged, entry.food.uuid).writeBytes(it) }
+            }
+            foodInfoDB.runInTransaction {
+                val existing = foodInfoDao.getAll().mapTo(HashSet()) { it.uuid }
+                require(entries.none { it.food.uuid in existing || File(getPicturePath(it.food.uuid, scope)).exists() })
+                entries.forEach { entry ->
+                    val picture = File(staged, entry.food.uuid)
+                    if (picture.exists()) {
+                        val target = File(getPicturePath(entry.food.uuid, scope))
+                        check(target.createNewFile())
+                        installed.add(target)
+                        picture.inputStream().use { from -> target.outputStream().use { from.copyTo(it) } }
+                    }
+                    foodInfoDao.insert(entry.food)
+                }
+            }
+        } catch (e: Exception) {
+            installed.forEach { it.delete() }
+            throw e
+        } finally {
+            staged.deleteRecursively()
+        }
+        return entries.map { it.food }
     }
 
     fun getAllFoodInfo(): List<FoodInfo> = getAllFoodInfo(inventoryScope())
@@ -134,7 +180,7 @@ object AppRepo {
 
     internal fun removeFoodInfo(foodInfo: FoodInfo, scope: InventoryScope) {
         FamilySync.access(scope) { family ->
-            if (family != null) family.delete(foodInfo.uuid) else foodInfoDao.remove(foodInfo)
+            if (family != null) family.delete(foodInfo.uuid, foodInfo) else foodInfoDao.remove(foodInfo)
             // Family pictures are retained while an offline deletion or conflict is unresolved.
             if (family == null) File(getPicturePath(foodInfo.uuid, scope)).delete()
         }
@@ -204,12 +250,23 @@ object AppRepo {
 
     fun setDaysBeforeNotification(days: Int) {
         sp.edit().putInt("days_before_notification", days).apply()
+        ReminderScheduler.inventoryChanged(app)
     }
 
-    fun getLastReminderDay(): String = sp.getString("last_reminder_day", "") ?: ""
+    private fun notificationSuffix(scope: InventoryScope): String =
+        scope.stableKey?.let { "_$it" } ?: ""
 
-    fun setLastReminderDay(day: String) {
-        sp.edit().putString("last_reminder_day", day).apply()
+    internal fun getNotifiedExpiryKeys(day: String, scope: InventoryScope): Set<String> {
+        val suffix = notificationSuffix(scope)
+        return if (sp.getString("expiry_notified_date$suffix", "") == day)
+            sp.getStringSet("expiry_notified_items$suffix", emptySet())?.toSet() ?: emptySet()
+        else emptySet()
+    }
+
+    internal fun setNotifiedExpiryKeys(day: String, keys: Set<String>, scope: InventoryScope) {
+        val suffix = notificationSuffix(scope)
+        sp.edit().putString("expiry_notified_date$suffix", day)
+            .putStringSet("expiry_notified_items$suffix", keys.toSet()).apply()
     }
 
     fun setDateFormat(format: String) {
@@ -251,24 +308,6 @@ object AppRepo {
 
     fun isExtraColumnLayout(): Boolean {
         return sp.getBoolean("is_extra_column_layout", false)
-    }
-
-    fun setPhoneHomePermissionState(state: Int) {
-        sp.edit().putInt("phone_home_permission_state", state).apply()
-    }
-
-    fun getPhoneHomePermissionState(): Int {
-        return sp.getInt("phone_home_permission_state", StatisticPermissionState.INIT.ordinal)
-    }
-
-    fun getOrCreateUuid(): String {
-        val uuid = sp.getString("uuid", null)
-        if (uuid != null) {
-            return uuid
-        }
-        val newUuid = java.util.UUID.randomUUID().toString()
-        sp.edit().putString("uuid", newUuid).apply()
-        return newUuid
     }
 
     private fun addInitializedData() {

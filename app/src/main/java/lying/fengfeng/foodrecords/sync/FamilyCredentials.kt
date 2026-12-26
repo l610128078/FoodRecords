@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.sync
 
 import android.content.Context

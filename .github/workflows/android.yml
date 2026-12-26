@@ -30,9 +30,26 @@ jobs:
           test -f "${ANDROID_HOME}/platforms/android-36/android.jar"
           test -x "${ANDROID_HOME}/build-tools/36.0.0/aapt2"
       - run: chmod +x gradlew
-      - name: Test and build debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - name: Test and build APKs
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: debug-review
           path: app/build/outputs/apk/debug/*.apk
+      - name: Check unsigned release identity
+        run: |
+          apk="app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -f "$apk"
+          badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk")"
+          echo "$badging" | grep -F "package: name='io.github.l610128078.foodrecords'"
+          echo "$badging" | grep -F "versionCode='$(sed -n 's/^version.code=//p' version.properties)'"
+          echo "$badging" | grep -F "versionName='$(sed -n 's/^version.name=//p' version.properties)'"
+          unzip -l "$apk" | grep -F 'assets/LICENSE'
+          unzip -l "$apk" | grep -F 'assets/NOTICE'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-release
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            LICENSE
+            NOTICE

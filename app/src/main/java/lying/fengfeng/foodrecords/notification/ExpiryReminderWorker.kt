@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.notification
 
 import android.app.NotificationChannel
@@ -19,6 +21,7 @@ import kotlinx.coroutines.withContext
 import lying.fengfeng.foodrecords.MainActivity
 import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.repository.AppRepo
+import lying.fengfeng.foodrecords.sync.FamilySync
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
@@ -49,8 +52,19 @@ object ReminderScheduler {
 
     fun catchUp(context: Context) {
         if (!AppRepo.isNotificationEnabled() ||
-            !ExpiryReminderPolicy.shouldCheck(ZonedDateTime.now(), AppRepo.getLastReminderDay())) return
+            !ExpiryReminderPolicy.shouldCheck(ZonedDateTime.now())) return
         WorkManager.getInstance(context).enqueueUniqueWork(CATCH_UP, ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<ExpiryReminderWorker>().build())
+    }
+
+    /**
+     * Called only after a durable inventory write. APPEND_OR_REPLACE preserves
+     * an additional check when an earlier catch-up is already reading inventory.
+     */
+    fun inventoryChanged(context: Context) {
+        if (!AppRepo.isNotificationEnabled() ||
+            !ExpiryReminderPolicy.shouldCheck(ZonedDateTime.now())) return
+        WorkManager.getInstance(context).enqueueUniqueWork(CATCH_UP, ExistingWorkPolicy.APPEND_OR_REPLACE,
             OneTimeWorkRequestBuilder<ExpiryReminderWorker>().build())
     }
 
@@ -68,17 +82,27 @@ object ReminderScheduler {
         val day = now.toLocalDate().toString()
         val manager = NotificationManagerCompat.from(context)
         if (!AppRepo.isNotificationEnabled() || !manager.areNotificationsEnabled() ||
-            !ExpiryReminderPolicy.shouldCheck(now, AppRepo.getLastReminderDay())) return
+            !ExpiryReminderPolicy.shouldCheck(now)) return
 
         val limit = AppRepo.getDaysBeforeNotification().coerceAtLeast(0)
         var near = 0
         var expired = 0
-        AppRepo.getAllFoodInfo().filter { it.amount > 0 }.forEach { food ->
+        val eligibleKeys = mutableSetOf<String>()
+        val inventory = AppRepo.inventoryScope()
+        AppRepo.getAllFoodInfo(inventory).filter { it.amount > 0 }.forEach { food ->
             val days = ExpiryReminderPolicy.daysUntilExpiry(food.productionDate, food.shelfLife,
                 food.expirationDate, now.toLocalDate(), now.zone) ?: return@forEach
-            if (days < 0) expired++ else if (days <= limit) near++
+            if (days < 0) {
+                expired++
+                eligibleKeys.add(food.uuid)
+            } else if (days <= limit) {
+                near++
+                eligibleKeys.add(food.uuid)
+            }
         }
-        if (near + expired > 0 && AppRepo.isNotificationEnabled()) {
+        val notifiedKeys = AppRepo.getNotifiedExpiryKeys(day, inventory)
+        if (ExpiryReminderPolicy.newKeys(eligibleKeys, notifiedKeys).isNotEmpty() &&
+            AppRepo.isNotificationEnabled()) {
             val systemManager = context.getSystemService(NotificationManager::class.java)
             systemManager.createNotificationChannel(NotificationChannel(CHANNEL_ID,
                 context.getString(R.string.notification_option), NotificationManager.IMPORTANCE_DEFAULT))
@@ -99,11 +123,13 @@ object ReminderScheduler {
                 .build()
             if (!manager.areNotificationsEnabled()) return
             try {
-                manager.notify(1, notification)
+                FamilySync.access(inventory) {
+                    manager.notify(1, notification)
+                    AppRepo.setNotifiedExpiryKeys(day, notifiedKeys + eligibleKeys, inventory)
+                }
             } catch (_: SecurityException) {
                 return
             }
         }
-        AppRepo.setLastReminderDay(day)
     }
 }

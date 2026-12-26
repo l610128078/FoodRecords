@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components.insertionDialog
 
 import androidx.compose.runtime.MutableIntState
@@ -45,13 +47,13 @@ class InsertionDialogViewModel(
             uuid.value = existedFoodInfo.uuid
             foodName.value = existedFoodInfo.foodName
             productionDate.value = DateUtil.dateWithFormat(
-                existedFoodInfo.productionDate.toLong(),
+                existedFoodInfo.productionDate.toLongOrNull() ?: 0L,
                 AppRepo.getDateFormat()
             )
             foodType.value = existedFoodInfo.foodType
             shelfLife.value = existedFoodInfo.shelfLife
             expirationDate.value = DateUtil.dateWithFormat(
-                existedFoodInfo.expirationDate.toLong(),
+                existedFoodInfo.expirationDate.toLongOrNull() ?: 0L,
                 AppRepo.getDateFormat()
             )
             tips.value = existedFoodInfo.tips
@@ -70,8 +72,8 @@ class InsertionDialogViewModel(
                 shelfLifeList = AppRepo.getAllShelfLifeInfo().map { it.life }
 
                 withContext(Dispatchers.Main) {
-                    foodType.value = foodTypeList[0]
-                    shelfLife.value = shelfLifeList[0]
+                    foodType.value = foodTypeList.firstOrNull().orEmpty()
+                    shelfLife.value = shelfLifeList.firstOrNull() ?: "0"
                 }
             }
         }

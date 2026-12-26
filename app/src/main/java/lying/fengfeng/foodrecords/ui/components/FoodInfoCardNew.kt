@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -454,8 +456,8 @@ fun FoodInfoCardNew(
             onDismiss = {
                 isEditing = false
             },
-            onFoodInfoCreated = {
-                appViewModel.addOrUpdateFoodInfo(it)
+            onFoodInfoCreated = { food, expected ->
+                appViewModel.addOrUpdateFoodInfo(food, expected)
             },
             existedFoodInfo = foodInfo
         )

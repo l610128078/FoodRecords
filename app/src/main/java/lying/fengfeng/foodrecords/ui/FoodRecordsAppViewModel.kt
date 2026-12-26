@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui
 
 import android.content.Context
@@ -78,7 +80,7 @@ class FoodRecordsAppViewModel: ViewModel() {
     private val writeDispatcher = Dispatchers.IO.limitedParallelism(1)
     val mutationError = mutableStateOf(false)
 
-    fun addOrUpdateFoodInfo(foodInfo: FoodInfo) = mutate { scope -> AppRepo.addFoodInfo(foodInfo, scope) }
+    fun addOrUpdateFoodInfo(foodInfo: FoodInfo, expected: FoodInfo? = null) = mutate { scope -> AppRepo.addFoodInfo(foodInfo, scope, expected) }
 
     private fun mutate(block: (lying.fengfeng.foodrecords.sync.InventoryScope) -> Unit) {
         val scope = AppRepo.inventoryScope()

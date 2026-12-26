@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.sync
 
 import android.content.Context
@@ -12,6 +14,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.BackoffPolicy
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +36,7 @@ internal enum class SyncPhase { LOCAL, WAITING, SYNCING, READY, ERROR, AUTH, RES
 internal data class SyncView(val origin: String = "", val member: MemberInfo? = null,
                              val pending: Int = 0, val conflicts: List<SyncConflict> = emptyList(),
                              val phase: SyncPhase = SyncPhase.LOCAL)
-internal data class InventoryScope(val generation: String, val family: FamilyStore?)
+internal data class InventoryScope(val generation: String, val family: FamilyStore?, val stableKey: String?)
 internal object FamilySync {
     private val lock = Any()
     private val workerMutex = Mutex()
@@ -61,6 +66,16 @@ internal object FamilySync {
                 _scope.value = a.generation
                 _view.value = SyncView(session.origin, session.member, phase = SyncPhase.WAITING)
             }
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                synchronized(lock) {
+                    if (current(a)) {
+                        try {
+                            val blocked = a.store.blockedReason()?.let { SyncPhase.valueOf(it) }
+                            refreshLocked(a, blocked ?: SyncPhase.WAITING)
+                        } catch (_: Exception) { _view.value = _view.value.copy(phase = SyncPhase.ERROR) }
+                    }
+                }
+            }
             schedule()
         }
     }
@@ -68,7 +83,7 @@ internal object FamilySync {
         FamilyStore(File(File(context.noBackupFilesDir, "family-inventories"), session.storageId)),
         UUID.randomUUID().toString())
 
-    fun capture(): InventoryScope = synchronized(lock) { InventoryScope(_scope.value, active?.store) }
+    fun capture(): InventoryScope = synchronized(lock) { InventoryScope(_scope.value, active?.store, active?.session?.storageId) }
 
     /** Hold only across a short local DB transaction. No network operation under this lock. */
     fun <T> access(expected: InventoryScope, block: (FamilyStore?) -> T): T = synchronized(lock) {

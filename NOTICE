@@ -1,0 +1,69 @@
+FoodRecords / Fridgey (小冰箱)
+Original project: NielsLee/FoodRecords, https://github.com/NielsLee/FoodRecords
+Original authors and contributors retain their applicable rights and attribution.
+The original project is available under the Apache License, Version 2.0.
+See the bundled LICENSE for the complete license text and terms.
+
+Community fork maintained at https://github.com/l610128078/FoodRecords
+Modified by l610128078's project, December 2026.
+Changes include offline barcode entry, calendar-based expiry reminder scheduling,
+GitHub release checks, an independent Android application identity and version/signing
+policy, removal of upstream network analytics, validated CSV migration,
+and opt-in family inventory synchronization with a durable offline outbox.
+This fork is not the original author's signed distribution.
+
+Modified files are identified in the repository's version history and the
+file list below. Source file notices identify modifications to Kotlin code.
+
+- .github/workflows/android.yml
+- NOTICE
+- README.md
+- README.zh.md
+- app/build.gradle
+- app/src/main/AndroidManifest.xml
+- app/src/main/assets/LICENSE
+- app/src/main/java/lying/fengfeng/foodrecords/FoodRecordsApplication.kt
+- app/src/main/java/lying/fengfeng/foodrecords/MainActivity.kt
+- app/src/main/java/lying/fengfeng/foodrecords/Statistic.kt
+- app/src/main/java/lying/fengfeng/foodrecords/backup/CsvBackup.kt
+- app/src/main/java/lying/fengfeng/foodrecords/notification/ExpiryReminderPolicy.kt
+- app/src/main/java/lying/fengfeng/foodrecords/notification/ExpiryReminderWorker.kt
+- app/src/main/java/lying/fengfeng/foodrecords/notification/ScreenOnReceiver.kt
+- app/src/main/java/lying/fengfeng/foodrecords/repository/AppRepo.kt
+- app/src/main/java/lying/fengfeng/foodrecords/repository/BarcodeCatalog.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/FoodRecordsAppViewModel.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/insertionDialog/InsertionDialog.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/insertionDialog/InsertionDialogViewModel.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/settings/SettingsScreen.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/settings/options/AboutAppOption.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/settings/options/NotificationOption.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/settings/options/UpdateOption.kt
+- app/src/main/java/lying/fengfeng/foodrecords/updates/GitHubUpdates.kt
+- app/src/main/java/lying/fengfeng/foodrecords/updates/ReleaseVersion.kt
+- app/src/main/java/lying/fengfeng/foodrecords/utils/DateUtil.kt
+- app/src/main/res/values-fr/strings.xml
+- app/src/main/res/values-pt-rBR/strings.xml
+- app/src/main/res/values-zh-rCN/strings.xml
+- app/src/main/res/values-zh-rHK/strings.xml
+- app/src/main/res/values-zh-rTW/strings.xml
+- app/src/main/res/values/strings.xml
+- app/src/test/java/lying/fengfeng/foodrecords/CsvBackupTest.kt
+- app/src/test/java/lying/fengfeng/foodrecords/ExpiryReminderPolicyTest.kt
+- app/src/test/java/lying/fengfeng/foodrecords/GitHubUpdatesTest.kt
+- app/src/test/java/lying/fengfeng/foodrecords/ReleaseVersionTest.kt
+- build.gradle
+- docs/cloud-sync-plan.md
+- docs/release-signing.md
+- version.properties
+- app/src/androidTest/java/lying/fengfeng/foodrecords/sync/FamilyStoreTest.kt
+- app/src/main/assets/NOTICE
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilyCredentials.kt
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilyProtocol.kt
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilyStore.kt
+- app/src/main/java/lying/fengfeng/foodrecords/sync/FamilySync.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/FoodRecordsApp.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/AppBars.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCard.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCardNew.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/settings/options/FamilySyncOption.kt
+- app/src/test/java/lying/fengfeng/foodrecords/sync/FamilyProtocolTest.kt

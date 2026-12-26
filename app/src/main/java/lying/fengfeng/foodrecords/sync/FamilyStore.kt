@@ -1,6 +1,8 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.sync
 
-import android.content.ContentValues
+import lying.fengfeng.foodrecords.backup.CsvBackup
 import android.database.sqlite.SQLiteDatabase
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import org.json.JSONObject
@@ -35,7 +37,7 @@ internal class FamilyStore(private val directory: File) {
     private fun state(db: SQLiteDatabase, key: String): String? =
         db.rawQuery("SELECT value FROM state WHERE key=?", arrayOf(key)).use { if (it.moveToFirst()) it.getString(0) else null }
     private fun setState(db: SQLiteDatabase, key: String, value: String) {
-        db.execSQL("INSERT OR REPLACE INTO state(key,value) VALUES(?,?)", arrayOf(key, value))
+        db.execSQL("INSERT OR REPLACE INTO state(key,value) VALUES(?,?)", arrayOf<Any?>(key, value))
     }
     private fun get(db: SQLiteDatabase, id: String): Record = db.rawQuery(
         "SELECT local,revision,remote,remote_revision,conflict FROM records WHERE id=?", arrayOf(id)
@@ -43,13 +45,13 @@ internal class FamilyStore(private val directory: File) {
         else Record(null, 0, null, 0, null) }
     private fun set(db: SQLiteDatabase, id: String, record: Record) {
         db.execSQL("INSERT OR REPLACE INTO records(id,local,revision,remote,remote_revision,conflict) VALUES(?,?,?,?,?,?)",
-            arrayOf(id, record.local, record.revision, record.remote, record.remoteRevision, record.conflict))
+            arrayOf<Any?>(id, record.local, record.revision, record.remote, record.remoteRevision, record.conflict))
     }
     private fun pending(db: SQLiteDatabase, id: String): Boolean =
         db.rawQuery("SELECT 1 FROM outbox WHERE id=? LIMIT 1", arrayOf(id)).use { it.moveToFirst() }
     private fun enqueue(db: SQLiteDatabase, id: String, kind: String, food: String?, delta: Int?, expected: String?) {
         db.execSQL("INSERT INTO outbox(op_id,id,kind,food,delta,base,expected) VALUES(?,?,?,?,?,NULL,?)",
-            arrayOf(UUID.randomUUID().toString(), id, kind, food, delta, expected))
+            arrayOf<Any?>(UUID.randomUUID().toString(), id, kind, food, delta, expected))
     }
     private fun jsonFood(encoded: String?): FoodInfo? = encoded?.let { JSONObject(it).toFood() }
 
@@ -58,32 +60,62 @@ internal class FamilyStore(private val directory: File) {
             buildList { while (c.moveToNext()) add(JSONObject(c.getString(0)).toFood()) }
         }
     }
-    @Synchronized fun put(food: FoodInfo) = database { db -> tx(db) {
+    @Synchronized fun put(food: FoodInfo, expected: FoodInfo? = null) = database { db -> tx(db) {
         require(validId(food.uuid) && food.amount >= 0)
         val old = get(db, food.uuid)
         val encoded = food.toJson().also { it.toFood() }.toString()
         if (jsonFood(old.local) != food) {
-            set(db, food.uuid, old.copy(local = encoded, conflict = if (old.conflict == "invalid") "concurrent" else old.conflict))
+            val stale = expected != null && expected != jsonFood(old.local)
+            val conflict = if (stale || old.conflict == "invalid" || (old.remoteRevision > 0 && old.remote == null)) "concurrent" else old.conflict
+            set(db, food.uuid, old.copy(local = encoded, conflict = conflict))
             enqueue(db, food.uuid, "put", encoded, null, encoded)
         }
     } }
-    @Synchronized fun delete(id: String) = database { db -> tx(db) {
+    @Synchronized fun delete(id: String, expected: FoodInfo? = null) = database { db -> tx(db) {
         val old = get(db, id)
         if (old.local != null) {
-            set(db, id, old.copy(local = null, conflict = if (old.conflict == "invalid") "concurrent" else old.conflict))
+            val stale = expected != null && expected != jsonFood(old.local)
+            set(db, id, old.copy(local = null, conflict = if (stale || old.conflict == "invalid") "concurrent" else old.conflict))
             enqueue(db, id, "delete", null, null, null)
         }
     } }
     @Synchronized fun quantity(id: String, delta: Int) = database { db -> tx(db) {
         val old = get(db, id)
-        val food = jsonFood(old.local) ?: return@tx
+        val food = jsonFood(old.local) ?: throw IllegalStateException("Food deleted")
         val amount = food.amount.toLong() + delta
-        if (delta != 0 && amount in 0..Int.MAX_VALUE.toLong()) {
+        require(amount in 0..Int.MAX_VALUE.toLong())
+        if (delta != 0) {
             val encoded = food.copy(amount = amount.toInt()).toJson().toString()
             set(db, id, old.copy(local = encoded))
             enqueue(db, id, "quantity", null, delta, encoded)
         }
     } }
+    /** Import all validated rows atomically; fresh IDs avoid overwriting a shared record. */
+    @Synchronized fun importBackup(entries: List<CsvBackup.Entry>): List<FoodInfo> {
+        val copies = entries.map { it.copy(food = it.food.copy(uuid = UUID.randomUUID().toString())) }
+        copies.forEach { it.food.toJson().toFood() }
+        val installed = mutableListOf<File>()
+        try {
+            database { db -> tx(db) {
+                copies.forEach { entry ->
+                    val encoded = entry.food.toJson().toString()
+                    entry.photo?.let { bytes ->
+                        val file = File(picturePath(entry.food.uuid))
+                        check(file.createNewFile())
+                        installed += file
+                        file.writeBytes(bytes)
+                    }
+                    set(db, entry.food.uuid, Record(encoded, 0, null, 0, null))
+                    enqueue(db, entry.food.uuid, "put", encoded, null, encoded)
+                }
+            } }
+        } catch (e: Exception) {
+            installed.forEach { it.delete() }
+            throw e
+        }
+        return copies.map { it.food }
+    }
+
     /** Personal stock stays intact; copying always creates fresh IDs and is one-shot per cache. */
     @Synchronized fun copyPersonalOnce(foods: List<FoodInfo>) = database { db -> tx(db) {
         if (state(db, "imported") == "1") throw IllegalStateException("Already imported into this family cache")
@@ -134,7 +166,7 @@ internal class FamilyStore(private val directory: File) {
             val id = c.getString(1)
             val kind = c.getString(2)
             val base = if (c.isNull(5)) get(db, id).revision else c.getLong(5)
-            if (c.isNull(5)) db.execSQL("UPDATE outbox SET base=? WHERE op_id=?", arrayOf(base, opId))
+            if (c.isNull(5)) db.execSQL("UPDATE outbox SET base=? WHERE op_id=?", arrayOf<Any?>(base, opId))
             val json = JSONObject().put("op_id", opId).put("id", id).put("base_revision", base).put("kind", kind)
             if (kind == "put") json.put("food", JSONObject(c.getString(3)))
             if (kind == "quantity") json.put("delta", c.getInt(4))

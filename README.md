@@ -1,3 +1,5 @@
+
+> Independent community fork of NielsLee/FoodRecords. Original attribution and the Apache 2.0 license are preserved. The fork installs alongside upstream; export and retain a CSV backup in upstream before importing it in the fork. Never uninstall upstream to install this fork. See [community releases](https://github.com/l610128078/FoodRecords/releases), [NOTICE](NOTICE) and [release signing](docs/release-signing.md). Upstream links below remain for reference.
 <span>[中文](README.zh.md)</span> | <span>[Français](README.fr.md)</span> | <span>[English](README.md)</span> <span>[Português](README.pt.md)</span>
 
 ***Branch [kmp](https://github.com/NielsLee/FoodRecords/tree/kmp) is tring to convert this Android project to Kotlin-Multiplatform project, If you are interested with KMP, give it a try!***

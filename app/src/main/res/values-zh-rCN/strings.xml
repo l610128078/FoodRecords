@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">小冰箱</string>
+    <string name="app_name">小冰箱 · 社区版</string>
     <string name="shelf_life_day">天</string>
     <string name="title_add_new">添加新食物！</string>
     <string name="title_production_date">生产日期</string>
@@ -88,6 +88,10 @@
     <string name="update_open_release">打开发布页面下载 APK</string>
     <string name="update_all_releases">查看 GitHub 历史版本</string>
     <string name="update_open_failed">无法打开发布页面。</string>
+    <string name="backup_import_success">已导入 %1$d 条食材记录。</string>
+    <string name="backup_import_failed">导入已取消：备份格式无效、文件过大或存在重复记录。未覆盖现有库存。</string>
+    <string name="fork_credit">基于 NielsLee 的小冰箱（Fridgey）的社区分支，Apache 2.0 许可。分支修改由 l610128078 维护。APK 和仓库保留原许可及修改声明。</string>
+    <string name="original_source_repo">原作者源码仓库</string>
     <string name="family_title">家庭冰箱 / 云同步</string>
     <string name="family_local">个人冰箱（离线）</string>
     <string name="family_connected">共享冰箱：%1$s · %2$s</string>
@@ -133,7 +137,7 @@
     <string name="family_write_failed">保存失败，请在当前冰箱重试。</string>
     <string name="family_csv_title">导入共享冰箱</string>
     <string name="family_csv_confirm">CSV 记录会以新 ID 复制并同步给冰箱成员，照片仅保存在本机。是否继续？</string>
-    <string name="family_csv_failed">CSV 操作未完成，请检查文件和当前冰箱；已处理的记录会保留。</string>
+    <string name="family_csv_failed">CSV 操作失败，请检查文件和当前冰箱。</string>
     <string name="family_clone_confirm">服务器已删除此记录。将你的编辑保留为新 ID 的新食材？原记录仍保持删除。</string>
     <string name="family_restore">服务器状态可能已回滚或变化。同步已暂停，请联系管理员核对后再重试。本地编辑已保留。</string>
     <string name="family_quota">服务器容量或请求限制已达到，本地编辑仍保存在队列中。请联系管理员后再重试。</string>

@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components.insertionDialog
 
 import android.widget.Toast
@@ -89,8 +91,8 @@ import lying.fengfeng.foodrecords.ui.LocalScreenParams
 import lying.fengfeng.foodrecords.ui.components.insertionDialog.InsertionDialogViewModel.CameraStatus
 import lying.fengfeng.foodrecords.ui.components.NumberPickerWithButtons
 import lying.fengfeng.foodrecords.utils.DateUtil
-import lying.fengfeng.foodrecords.utils.DateUtil.dateWithFormat
-import lying.fengfeng.foodrecords.utils.DateUtil.todayMillis
+import lying.fengfeng.foodrecords.utils.DateUtil.pickerDateWithFormat
+import lying.fengfeng.foodrecords.utils.DateUtil.pickerTodayMillis
 import lying.fengfeng.foodrecords.utils.EffectUtil
 import java.io.File
 import androidx.compose.ui.res.stringResource
@@ -104,10 +106,11 @@ fun InsertionDialog(
     shelfLifeList: List<ShelfLifeInfo>,
     foodTypeList: List<FoodTypeInfo>,
     onDismiss: () -> Unit,
-    onFoodInfoCreated: (FoodInfo) -> Unit,
+    onFoodInfoCreated: (FoodInfo, FoodInfo?) -> Unit,
     existedFoodInfo: FoodInfo? = null
 ) {
     val context = LocalContext.current
+    val originalEdit = remember(existedFoodInfo?.uuid) { existedFoodInfo?.copy() }
 
     // viewModel's lifecycle is the same as this dialog
     // fill existed params or create a set of new params
@@ -144,7 +147,7 @@ fun InsertionDialog(
         }
     }
 
-    val datePickerState = rememberDatePickerState(todayMillis())
+    val datePickerState = rememberDatePickerState(pickerTodayMillis())
     var openDialog by remember { mutableStateOf(false) }
     var tipsInputShown by remember { mutableStateOf(false) }
 
@@ -343,13 +346,13 @@ fun InsertionDialog(
                                                     datePickerState.selectedDateMillis?.also {
                                                         if (isExpireDate) {
                                                             expirationDate =
-                                                                dateWithFormat(
+                                                                pickerDateWithFormat(
                                                                     it,
                                                                     AppRepo.getDateFormat()
                                                                 )
                                                         } else {
                                                             productionDate =
-                                                                dateWithFormat(
+                                                                pickerDateWithFormat(
                                                                     it,
                                                                     AppRepo.getDateFormat()
                                                                 )
@@ -545,7 +548,7 @@ fun InsertionDialog(
                                     barcodeKey?.let { BarcodeCatalog.remember(context, it, foodName) }
                                     EffectUtil.playVibrationEffect(context)
                                     onDismiss.invoke()
-                                    onFoodInfoCreated.invoke(foodInfo)
+                                    onFoodInfoCreated.invoke(foodInfo, originalEdit)
                                 },
                                 onClosed = {
                                     EffectUtil.playVibrationEffect(context)

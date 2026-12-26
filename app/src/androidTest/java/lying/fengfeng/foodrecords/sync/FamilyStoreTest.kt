@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.sync
 
 import androidx.test.platform.app.InstrumentationRegistry
@@ -74,5 +76,53 @@ class FamilyStoreTest {
         store.accepted(op, RemoteChange(item.uuid, 1, 1, item.toJson().toString()))
         assertEquals(newer, store.list().single())
         assertEquals(2L, store.cursor())
+    }
+    @Test fun multipleEditsAndInvalidResolutionAreDurable() = withStore { store, dir ->
+        val item = food()
+        store.put(item)
+        val first = store.next()!!
+        store.put(item.copy(tips = "second"), item)
+        val reopened = FamilyStore(dir)
+        assertEquals(first.request.toString(), reopened.next()!!.request.toString())
+        reopened.accepted(first, RemoteChange(item.uuid, 1, 1, item.toJson().toString()))
+        val next = reopened.next()!!
+        assertNotEquals(first.opId, next.opId)
+        assertEquals(1L, next.request.getLong("base_revision"))
+        reopened.conflict(next, null, "invalid")
+        assertNull(reopened.next())
+        assertEquals("second", reopened.list().single().tips)
+        reopened.put(item.copy(tips = "fixed"), item.copy(tips = "second"))
+        reopened.resolve(reopened.conflicts().single(), true)
+        val corrected = reopened.next()!!
+        assertNotEquals(next.opId, corrected.opId)
+        assertEquals("fixed", corrected.request.getJSONObject("food").getString("tips"))
+    }
+
+    @Test fun staleEditorNeverOverwritesNewRemote() = withStore { store, _ ->
+        val original = food()
+        val newer = original.copy(tips = "another writer")
+        store.pull(listOf(RemoteChange(original.uuid, 1, 1, original.toJson().toString())), 1)
+        store.pull(listOf(RemoteChange(original.uuid, 2, 2, newer.toJson().toString())), 2)
+        store.put(original.copy(foodName = "mine"), original)
+        assertNull(store.next())
+        val conflict = store.conflicts().single()
+        assertEquals("mine", conflict.local?.foodName)
+        assertEquals("another writer", conflict.remote?.tips)
+        store.resolve(conflict, false)
+        assertEquals(newer, store.list().single())
+    }
+
+    @Test fun distinctMemberStoresCannotReadOrQueueEachOthersRecords() = withStore { first, dir ->
+        val secondDir = File(dir, "separate-member")
+        val second = FamilyStore(secondDir)
+        val item = food()
+        first.put(item)
+        assertEquals(1, first.pendingCount())
+        assertTrue(second.list().isEmpty())
+        assertNull(second.next())
+        assertEquals(0L, second.cursor())
+        second.put(item.copy(tips = "second"))
+        assertEquals("", first.list().single().tips)
+        assertEquals("second", second.list().single().tips)
     }
 }
