@@ -33,6 +33,7 @@ class FoodRecordsAppViewModel: ViewModel() {
 
     var foodInfoList = mutableStateListOf<FoodInfo>()
     val renderedGeneration = mutableStateOf("")
+    val inventoryLoadFailed = mutableStateOf(false)
     var foodTypeList = mutableStateListOf<FoodTypeInfo>()
     var shelfLifeList = mutableStateListOf<ShelfLifeInfo>()
     var isNotificationEnabled = mutableStateOf(false)
@@ -57,8 +58,11 @@ class FoodRecordsAppViewModel: ViewModel() {
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     null
                 }
-                if (snapshot != null && generation == FamilySync.scope.value) {
-                    foodInfoList.clear(); foodInfoList.addAll(snapshot); renderedGeneration.value = generation
+                if (generation == FamilySync.scope.value) {
+                    foodInfoList.clear()
+                    if (snapshot != null) foodInfoList.addAll(snapshot)
+                    inventoryLoadFailed.value = snapshot == null
+                    renderedGeneration.value = generation
                 }
             }
         }
@@ -81,6 +85,16 @@ class FoodRecordsAppViewModel: ViewModel() {
     val mutationError = mutableStateOf(false)
 
     fun addOrUpdateFoodInfo(foodInfo: FoodInfo, expected: FoodInfo? = null) = mutate { scope -> AppRepo.addFoodInfo(foodInfo, scope, expected) }
+
+    internal suspend fun saveDialogFood(foodInfo: FoodInfo, expected: FoodInfo?,
+                                        inventory: lying.fengfeng.foodrecords.sync.InventoryScope): Boolean =
+        try {
+            withContext(writeDispatcher) { AppRepo.addFoodInfo(foodInfo, inventory, expected) }
+            true
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            false
+        }
 
     private fun mutate(block: (lying.fengfeng.foodrecords.sync.InventoryScope) -> Unit) {
         val scope = AppRepo.inventoryScope()

@@ -375,8 +375,8 @@ fun FoodInfoCard(
                 onDismiss = {
                     isEditing = false
                 },
-                onFoodInfoCreated = { food, expected ->
-                    appViewModel.addOrUpdateFoodInfo(food, expected)
+                onFoodInfoCreated = { food, expected, inventory ->
+                    appViewModel.saveDialogFood(food, expected, inventory)
                 },
                 existedFoodInfo = foodInfo
             )

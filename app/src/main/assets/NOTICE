@@ -69,3 +69,4 @@ file list below. Source file notices identify modifications to Kotlin code.
 - app/src/test/java/lying/fengfeng/foodrecords/sync/FamilyProtocolTest.kt
 - .github/workflows/family-instrumentation.yml
 - app/src/main/java/lying/fengfeng/foodrecords/ui/dice/RollScreen.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/insertionDialog/IconButtonRow.kt

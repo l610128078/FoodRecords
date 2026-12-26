@@ -150,4 +150,29 @@ class FamilyStoreTest {
         assertNull(store.next())
         assertEquals(item, store.list().single())
     }
+    @Test fun keystoreCredentialRoundTripAndTamperDetection() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val suffix = UUID.randomUUID().toString()
+        val fileName = "family-test-$suffix.enc"
+        val alias = "family-test-$suffix"
+        val path = File(ctx.noBackupFilesDir, fileName)
+        val credentials = FamilyCredentials(ctx, fileName, alias)
+        val token = "secret-for-instrumentation-test-$suffix"
+        val member = MemberInfo(UUID.randomUUID().toString(), "family", UUID.randomUUID().toString(), "member", "owner")
+        val session = FamilySession("https://example.com", token, member)
+        try {
+            credentials.save(session)
+            val encrypted = path.readBytes()
+            assertFalse(String(encrypted, Charsets.ISO_8859_1).contains(token))
+            val key = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(alias, null)
+            assertNotNull(key)
+            assertNull(key.encoded)
+            assertEquals(session, FamilyCredentials(ctx, fileName, alias).load())
+            encrypted[encrypted.lastIndex] = (encrypted.last().toInt() xor 1).toByte()
+            path.writeBytes(encrypted)
+            try { credentials.load(); fail("Tampered ciphertext accepted") }
+            catch (_: java.security.GeneralSecurityException) {}
+        } finally { credentials.clear() }
+        assertNull(credentials.load())
+    }
 }

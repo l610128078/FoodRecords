@@ -9,7 +9,7 @@ class FamilyProtocolTest {
     @Test fun httpsOriginOnly() {
         assertEquals("https://example.com", canonicalEndpoint("https://example.com/"))
         assertEquals("https://example.com:8443", canonicalEndpoint("https://example.com:8443"))
-        for (invalid in listOf("http://example.com", "https://user@example.com", "https://example.com/foo",
+        for (invalid in listOf("http://example.com", "https://user@example.com", "https://@example.com", "https://example.com/foo", "https://example.com/foo/../",
             "https://example.com/?q=sensitive", "https://example.com/#secret")) {
             try { canonicalEndpoint(invalid); fail(invalid) } catch (_: IllegalArgumentException) {}
         }

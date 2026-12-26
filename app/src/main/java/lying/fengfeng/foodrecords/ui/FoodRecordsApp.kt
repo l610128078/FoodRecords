@@ -50,8 +50,13 @@ fun FoodRecordsApp() {
     val context = LocalContext.current
     val generation by FamilySync.scope.collectAsState()
     val syncView by FamilySync.view.collectAsState()
-    val ready = appViewModel.renderedGeneration.value == generation
+    val loaded = appViewModel.renderedGeneration.value == generation
+    val ready = loaded && !appViewModel.inventoryLoadFailed.value
     val mutationFailed = stringResource(R.string.family_write_failed)
+    val cacheError = stringResource(R.string.family_cache_error)
+    LaunchedEffect(appViewModel.inventoryLoadFailed.value) {
+        if (appViewModel.inventoryLoadFailed.value) android.widget.Toast.makeText(context, cacheError, android.widget.Toast.LENGTH_LONG).show()
+    }
     LaunchedEffect(appViewModel.mutationError.value) {
         if (appViewModel.mutationError.value) {
             appViewModel.mutationError.value = false
@@ -83,10 +88,10 @@ fun FoodRecordsApp() {
                     SnackbarHost(hostState = snackBarHostState)
                 },
                 topBar = {
-                    FoodRecordsTopBar(syncView.member?.familyName ?: context.getString(R.string.app_name))
+                    FoodRecordsTopBar(syncView.member?.familyName ?: context.getString(R.string.app_name), inventoryActionsEnabled = ready)
                 },
                 bottomBar = {
-                    if (ready) FoodRecordsBottomBar(
+                    if (loaded) FoodRecordsBottomBar(
                         navController = navController,
                         fabOnClick = {
                             if (ready) showDialog = true
@@ -99,7 +104,7 @@ fun FoodRecordsApp() {
                     )
                 }
             ) { paddingValues ->
-                if (!ready) {
+                if (!loaded) {
                     Box(Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.family_loading))
                     }
@@ -119,8 +124,8 @@ fun FoodRecordsApp() {
                         onDismiss = {
                             showDialog = false
                         },
-                        onFoodInfoCreated = { food, expected ->
-                            appViewModel.addOrUpdateFoodInfo(food, expected)
+                        onFoodInfoCreated = { food, expected, inventory ->
+                            appViewModel.saveDialogFood(food, expected, inventory)
                         }
                     )
                 }

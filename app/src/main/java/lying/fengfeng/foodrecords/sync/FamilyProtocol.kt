@@ -81,7 +81,7 @@ internal data class HttpResult(val code: Int, val json: JSONObject)
 internal class SyncHttpException(val code: Int, val error: String = "") : IOException("Server response")
 
 internal object FamilyProtocol {
-    private val http = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+    private val http = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
         .connectTimeout(10, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(25, TimeUnit.SECONDS).build()
     private val media = "application/json; charset=utf-8".toMediaType()

@@ -61,6 +61,7 @@ internal fun FamilySyncOption() {
             Text(stringResource(R.string.family_explain), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
             if (member == null) {
+                if (view.phase == SyncPhase.AUTH) Text(stringResource(R.string.family_reauth), color = MaterialTheme.colorScheme.error)
                 OutlinedTextField(value = origin, onValueChange = { origin = it }, enabled = !busy,
                     singleLine = true, label = { Text(stringResource(R.string.family_server)) },
                     placeholder = { Text("https://fridge.example.com") }, modifier = Modifier.fillMaxWidth())

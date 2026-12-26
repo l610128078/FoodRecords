@@ -16,12 +16,14 @@ import javax.crypto.spec.GCMParameterSpec
 
 internal data class FamilySession(val origin: String, val token: String, val member: MemberInfo) {
     val storageId: String get() = digest("$origin\n${member.familyId}\n${member.memberId}")
+    override fun toString(): String = "FamilySession(origin=$origin, member=${member.memberId}, token=redacted)"
 }
 
 /** No credentials in preferences, backups, logs or UI state. Keystore key is non-exportable. */
-internal class FamilyCredentials(context: Context) {
-    private val file = AtomicFile(File(context.noBackupFilesDir, "family-session.enc"))
-    private val alias = "foodrecords-family-session-v1"
+internal class FamilyCredentials(context: Context,
+    fileName: String = "family-session.enc", private val alias: String = "foodrecords-family-session-v1") {
+    init { require(Regex("[A-Za-z0-9.-]+").matches(fileName) && fileName != "." && fileName != "..") }
+    private val file = AtomicFile(File(context.noBackupFilesDir, fileName))
     private fun key(create: Boolean): SecretKey? {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
@@ -58,8 +60,11 @@ internal class FamilyCredentials(context: Context) {
                 json.getString("member_name"), json.getString("role")))
     }
     fun clear() {
-        file.delete()
-        check(!file.baseFile.exists()) { "Unable to remove credential" }
-        KeyStore.getInstance("AndroidKeyStore").apply { load(null); if (containsAlias(alias)) deleteEntry(alias) }
+        // Destroy either the ciphertext or its key even if the other removal fails.
+        val keyDeleted = runCatching {
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null); if (containsAlias(alias)) deleteEntry(alias) }
+        }.isSuccess
+        runCatching { file.delete() }
+        check(keyDeleted || !file.baseFile.exists()) { "Unable to remove credential" }
     }
 }

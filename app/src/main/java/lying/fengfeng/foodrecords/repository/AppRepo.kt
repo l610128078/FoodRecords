@@ -131,7 +131,7 @@ object AppRepo {
             if (family != null) family.put(foodInfo, expected) else foodInfoDao.insert(foodInfo)
         }
         notifyInventoryChanged()
-        FamilySync.inventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
     }
 
     internal fun importNewFoodBackup(entries: List<CsvBackup.Entry>, scope: InventoryScope): List<FoodInfo> {
@@ -139,7 +139,7 @@ object AppRepo {
             if (family != null) family.importBackup(entries) else importPersonalBackup(entries, scope)
         }
         notifyInventoryChanged()
-        FamilySync.inventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
         return result
     }
 
@@ -185,7 +185,7 @@ object AppRepo {
             if (family == null) File(getPicturePath(foodInfo.uuid, scope)).delete()
         }
         notifyInventoryChanged()
-        FamilySync.inventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
     }
 
     internal fun changeQuantity(foodInfo: FoodInfo, delta: Int, scope: InventoryScope) {
@@ -201,7 +201,7 @@ object AppRepo {
             }
         }
         notifyInventoryChanged()
-        FamilySync.inventoryChanged()
+        runCatching { FamilySync.inventoryChanged() }
     }
 
     fun getAllTypeInfo(): List<FoodTypeInfo> {

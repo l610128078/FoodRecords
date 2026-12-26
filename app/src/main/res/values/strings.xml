@@ -140,4 +140,6 @@
     <string name="family_clone_confirm">The server deleted this record. Keep your edit as a new record with a fresh ID? The deleted record stays deleted.</string>
     <string name="family_restore">The server state may have been restored or changed. Sync stopped; contact the owner to reconcile it before retrying. Local edits remain intact.</string>
     <string name="family_quota">Server quota or rate limit reached. Local edits remain queued; contact the owner before retrying.</string>
+    <string name="family_cache_error">The selected inventory could not be read. No records were deleted. Open Settings to disconnect or retry.</string>
+    <string name="family_reauth">Stored credentials are inaccessible or could not be cleaned up. Re-enter your member token; the local inventory cache is preserved.</string>
 </resources>

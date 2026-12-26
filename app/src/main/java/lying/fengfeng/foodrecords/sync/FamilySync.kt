@@ -57,7 +57,8 @@ internal object FamilySync {
         context = ctx.applicationContext
         credentials = FamilyCredentials(context)
         val session = try { credentials.load() } catch (_: Exception) {
-            _view.value = SyncView(phase = SyncPhase.ERROR); null
+            runCatching { credentials.clear() }
+            _view.value = SyncView(phase = SyncPhase.AUTH); null
         }
         if (session != null) {
             val a = createActive(session)
@@ -97,6 +98,11 @@ internal object FamilySync {
             require(secret.trim().isNotEmpty() && secret.length <= 512 && secret.none { it.isISOControl() })
             val origin = canonicalEndpoint(rawOrigin)
             require(active == null) { "Already connected" }
+            // Re-auth from an unreadable keystore session, never reuse the inaccessible key.
+            if (_view.value.phase == SyncPhase.AUTH) credentials.clear()
+            val personalCopy = if (copyPersonal) AppRepo.getPersonalFoodInfo().also { foods ->
+                foods.forEach { it.toJson().toFood() } // validate before consuming a one-use invitation
+            } else emptyList()
             val token: String
             var joined: JSONObject? = null
             if (isInvite) {
@@ -112,7 +118,7 @@ internal object FamilySync {
             val a = createActive(FamilySession(origin, token, member))
             synchronized(lock) {
                 check(active == null)
-                if (copyPersonal) a.store.copyPersonalOnce(AppRepo.getPersonalFoodInfo())
+                if (copyPersonal) a.store.copyPersonalOnce(personalCopy)
                 a.store.blockedReason(null)
                 credentials.save(a.session)
                 active = a
@@ -124,19 +130,21 @@ internal object FamilySync {
         }
 
     suspend fun logout() = withContext(Dispatchers.IO) {
-        synchronized(lock) {
-            // Clear before dropping the session; if durable removal fails, visibly fail logout.
-            credentials.clear()
+        val error = synchronized(lock) {
+            // Stop all network activity even if Keystore/file cleanup fails.
             active = null
             calls.forEach { it.cancel() }
             calls.clear()
+            val cleanup = runCatching { credentials.clear() }.exceptionOrNull()
             _scope.value = UUID.randomUUID().toString()
-            _view.value = SyncView()
+            _view.value = SyncView(phase = if (cleanup == null) SyncPhase.LOCAL else SyncPhase.AUTH)
+            cleanup
         }
         val wm = WorkManager.getInstance(context)
         wm.cancelUniqueWork(NOW)
         wm.cancelUniqueWork(PERIOD)
         AppRepo.notifyInventoryChanged()
+        if (error != null) throw error
     }
 
     private fun refreshLocked(a: Active, phase: SyncPhase = _view.value.phase) {
@@ -197,16 +205,16 @@ internal object FamilySync {
     suspend fun synchronize(): Boolean = workerMutex.withLock {
         withContext(Dispatchers.IO) {
             val a = active ?: return@withContext true
-            synchronized(lock) {
-                if (!current(a)) return@withContext true
-                a.store.blockedReason()?.let { reason ->
-                    refreshLocked(a, SyncPhase.valueOf(reason)); return@withContext true
-                }
-                refreshLocked(a, SyncPhase.SYNCING)
-            }
             var changed = false
             val onChanges = { changed = true; AppRepo.notifyInventoryChanged(scheduleReminder = false) }
             try {
+                synchronized(lock) {
+                    if (!current(a)) return@withContext true
+                    a.store.blockedReason()?.let { reason ->
+                        refreshLocked(a, SyncPhase.valueOf(reason)); return@withContext true
+                    }
+                    refreshLocked(a, SyncPhase.SYNCING)
+                }
                 pull(a, onChanges)
                 var exhausted = true
                 for (index in 0 until 150) {
@@ -241,8 +249,8 @@ internal object FamilySync {
                         else -> SyncPhase.ERROR
                     }
                     val blocked = phase != SyncPhase.ERROR
-                    if (blocked) a.store.blockedReason(phase.name)
-                    refreshLocked(a, phase)
+                    if (blocked) runCatching { a.store.blockedReason(phase.name) }
+                    if (runCatching { refreshLocked(a, phase) }.isFailure) _view.value = _view.value.copy(phase = phase)
                     blocked
                 }
             } finally {

@@ -141,4 +141,6 @@
     <string name="family_clone_confirm">服务器已删除此记录。将你的编辑保留为新 ID 的新食材？原记录仍保持删除。</string>
     <string name="family_restore">服务器状态可能已回滚或变化。同步已暂停，请联系管理员核对后再重试。本地编辑已保留。</string>
     <string name="family_quota">服务器容量或请求限制已达到，本地编辑仍保存在队列中。请联系管理员后再重试。</string>
+    <string name="family_cache_error">当前冰箱读取失败，没有删除任何记录。可前往设置断开连接或重试。</string>
+    <string name="family_reauth">已保存的凭据无法读取或无法清理。请重新输入成员令牌，本地库存缓存已保留。</string>
 </resources>

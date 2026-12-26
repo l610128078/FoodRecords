@@ -63,7 +63,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FoodRecordsTopBar(title: String) {
+fun FoodRecordsTopBar(title: String, inventoryActionsEnabled: Boolean = true) {
 
     val activity = LocalContext.current as MainActivity
     var currentDate by remember { mutableStateOf(getCurrentDate()) }
@@ -96,7 +96,7 @@ fun FoodRecordsTopBar(title: String) {
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(text = currentDate, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                IconButton(onClick = { isDropdownMenuExpanded = !isDropdownMenuExpanded }) {
+                IconButton(onClick = { isDropdownMenuExpanded = !isDropdownMenuExpanded }, enabled = inventoryActionsEnabled) {
                     Icon(imageVector = Icons.Outlined.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 DropdownMenu(
