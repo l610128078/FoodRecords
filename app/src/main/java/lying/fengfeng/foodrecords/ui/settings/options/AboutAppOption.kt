@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.settings.options
 
 import android.content.Intent
@@ -97,13 +99,19 @@ fun AboutAppOption(
 
         AnimatedVisibility(visible = infoExpanded) {
             Column {
+                GitHubUpdateOption()
+                Text(
+                    text = stringResource(R.string.fork_credit),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
                 Row(
                     modifier = Modifier.padding(12.dp)
                 ) {
                     Spacer(modifier = Modifier.size(iconSize))
 
                     Text(
-                        text = stringResource(id = R.string.source_code_repo),
+                        text = stringResource(id = R.string.original_source_repo),
                         fontSize = titleFontSize,
                         modifier = Modifier.padding(paddingValues = titlePadding),
                         color = MaterialTheme.colorScheme.onSurface

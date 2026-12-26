@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">小冰箱</string>
+    <string name="app_name">小冰箱 · 社区版</string>
     <string name="shelf_life_day">天</string>
     <string name="title_add_new">添加新食物！</string>
     <string name="title_production_date">生产日期</string>
@@ -69,4 +69,27 @@
     <string name="diagnostic_data_excludes">诊断数据不包括:</string>
     <string name="diagnostic_data_excludes_user_data">您添加的任何数据或您设置的任何数据</string>
     <string name="diagnostic_data_dialog_title">应用数据回传申请</string>
+    <string name="reminder_summary">%1$d 项临期，%2$d 项已过期</string>
+    <string name="reminder_title">该看看冰箱啦</string>
+    <string name="reminder_explanation">每天上午 10 点后检查临期和过期食物。系统可能延迟后台提醒，打开应用时也会补查。</string>
+    <string name="barcode_scan">扫描商品条码</string>
+    <string name="barcode_prompt">将商品条码对准扫描框</string>
+    <string name="barcode_unknown">首次识别此条码，填写食物名称并保存后，下次会自动填入。</string>
+    <string name="barcode_unsupported">无法识别此商品条码</string>
+    <string name="update_version">当前版本：%1$s</string>
+    <string name="update_include_beta">包含测试版</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_available">发现新版本：%1$s</string>
+    <string name="update_current">已经是最新版本了。</string>
+    <string name="update_no_release">目前还没有可下载的版本。</string>
+    <string name="update_unknown_version">无法比较当前版本号。</string>
+    <string name="update_failed">暂时连不上 GitHub，请重试或打开发布页面。</string>
+    <string name="update_open_release">打开发布页面下载 APK</string>
+    <string name="update_all_releases">查看 GitHub 历史版本</string>
+    <string name="update_open_failed">无法打开发布页面。</string>
+    <string name="backup_import_success">已导入 %1$d 条食材记录。</string>
+    <string name="backup_import_failed">导入已取消：备份格式无效、文件过大或存在重复记录。未覆盖现有库存。</string>
+    <string name="fork_credit">基于 NielsLee 的小冰箱（Fridgey）的社区分支，Apache 2.0 许可。分支修改由 l610128078 维护。APK 和仓库保留原许可及修改声明。</string>
+    <string name="original_source_repo">原作者源码仓库</string>
 </resources>

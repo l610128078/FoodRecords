@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Fridgey</string>
+    <string name="app_name">Fridgey Community</string>
     <string name="shelf_life_day">d</string>
     <string name="title_add_new">Add new food!</string>
     <string name="title_production_date">PD</string>
@@ -68,4 +68,27 @@
     <string name="diagnostic_data_excludes">Diagnostic data does not include:</string>
     <string name="diagnostic_data_excludes_user_data">Any data you add or any settings you configure</string>
     <string name="diagnostic_data_dialog_title">App Data Transmission Request</string>
+    <string name="reminder_summary">%1$d close to expiry · %2$d expired</string>
+    <string name="reminder_title">Check your fridge</string>
+    <string name="reminder_explanation">Daily check after 10 AM, including expired food. Android may delay background reminders; opening the app catches up.</string>
+    <string name="barcode_scan">Scan product barcode</string>
+    <string name="barcode_prompt">Align the product barcode in the frame</string>
+    <string name="barcode_unknown">New barcode. Enter the food name; it will be remembered when you save.</string>
+    <string name="barcode_unsupported">Unsupported product barcode</string>
+    <string name="update_version">Current version: %1$s</string>
+    <string name="update_include_beta">Include test releases</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_available">New version: %1$s</string>
+    <string name="update_current">You already have the latest version.</string>
+    <string name="update_no_release">No downloadable release found yet.</string>
+    <string name="update_unknown_version">Could not compare the installed version.</string>
+    <string name="update_failed">Could not reach GitHub. Try again or open the releases page.</string>
+    <string name="update_open_release">Open release and download APK</string>
+    <string name="update_all_releases">View GitHub releases</string>
+    <string name="update_open_failed">Could not open the release page.</string>
+    <string name="backup_import_success">Imported %1$d food records.</string>
+    <string name="backup_import_failed">Import cancelled. The backup is invalid, too large, or contains an existing record. No inventory records were overwritten.</string>
+    <string name="fork_credit">Community fork of Fridgey by NielsLee. Apache License 2.0. Fork changes by l610128078. License and notices are included in the APK and repository.</string>
+    <string name="original_source_repo">Original source repository</string>
 </resources>

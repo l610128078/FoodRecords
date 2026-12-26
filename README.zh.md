@@ -1,3 +1,5 @@
+
+> 本仓库为 NielsLee/FoodRecords 的独立社区分支，保留 Apache 2.0 许可及原作者署名。社区版本与原版可并存：先通过原版导出 CSV 并保留备份，再在社区版导入；不要卸载原版。社区版见 [本分支 Releases](https://github.com/l610128078/FoodRecords/releases)。原版链接仍保留供参考。详细说明见 [NOTICE](NOTICE) 和 [签名发布说明](docs/release-signing.md)。
 # 小冰箱
 
 一个简单的记录APP，用于记录家里的食材；只需经过简单的几步设置，就可以完成记录；APP会在食材临近过期的时候向你发出通知，让家里从此不再有食材坏掉的困扰！

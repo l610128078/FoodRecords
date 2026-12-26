@@ -1,7 +1,15 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components.insertionDialog
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import lying.fengfeng.foodrecords.repository.BarcodeCatalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -83,8 +91,8 @@ import lying.fengfeng.foodrecords.ui.LocalScreenParams
 import lying.fengfeng.foodrecords.ui.components.insertionDialog.InsertionDialogViewModel.CameraStatus
 import lying.fengfeng.foodrecords.ui.components.NumberPickerWithButtons
 import lying.fengfeng.foodrecords.utils.DateUtil
-import lying.fengfeng.foodrecords.utils.DateUtil.dateWithFormat
-import lying.fengfeng.foodrecords.utils.DateUtil.todayMillis
+import lying.fengfeng.foodrecords.utils.DateUtil.pickerDateWithFormat
+import lying.fengfeng.foodrecords.utils.DateUtil.pickerTodayMillis
 import lying.fengfeng.foodrecords.utils.EffectUtil
 import java.io.File
 import androidx.compose.ui.res.stringResource
@@ -105,7 +113,7 @@ fun InsertionDialog(
 
     // viewModel's lifecycle is the same as this dialog
     // fill existed params or create a set of new params
-    val dialogViewModel = InsertionDialogViewModel(existedFoodInfo)
+    val dialogViewModel = remember(existedFoodInfo?.uuid) { InsertionDialogViewModel(existedFoodInfo) }
     var cameraStatus by remember { dialogViewModel.cameraStatus }
 
     var isExpireDate by remember { mutableStateOf(false) }
@@ -122,8 +130,23 @@ fun InsertionDialog(
     var shelfLife by remember { dialogViewModel.shelfLife }
     var amount by remember { dialogViewModel.amount }
     var tips by remember { dialogViewModel.tips }
+    var barcodeKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val key = BarcodeCatalog.productKey(result.formatName, result.contents)
+        if (key != null) {
+            barcodeKey = key
+            val knownName = BarcodeCatalog.lookup(context, key)
+            if (knownName != null) {
+                foodName = knownName
+            } else {
+                Toast.makeText(context, context.getString(R.string.barcode_unknown), Toast.LENGTH_LONG).show()
+            }
+        } else if (result.contents != null) {
+            Toast.makeText(context, context.getString(R.string.barcode_unsupported), Toast.LENGTH_SHORT).show()
+        }
+    }
 
-    val datePickerState = rememberDatePickerState(todayMillis())
+    val datePickerState = rememberDatePickerState(pickerTodayMillis())
     var openDialog by remember { mutableStateOf(false) }
     var tipsInputShown by remember { mutableStateOf(false) }
 
@@ -195,6 +218,23 @@ fun InsertionDialog(
                                     isError = isNameInputError,
                                     maxLines = 1,
                                     label = { Text(text = stringResource(R.string.title_name)) },
+                                    trailingIcon = if (existedFoodInfo == null) {
+                                        {
+                                            IconButton(
+                                                enabled = cameraStatus != CameraStatus.PREVIEWING,
+                                                onClick = {
+                                                    scanLauncher.launch(ScanOptions()
+                                                        .setDesiredBarcodeFormats("EAN_13", "EAN_8", "UPC_A", "UPC_E")
+                                                        .setPrompt(context.getString(R.string.barcode_prompt))
+                                                        .setOrientationLocked(true)
+                                                        .setBeepEnabled(false))
+                                                }
+                                            ) {
+                                                Icon(Icons.Filled.QrCodeScanner,
+                                                    contentDescription = stringResource(R.string.barcode_scan))
+                                            }
+                                        }
+                                    } else null,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .focusRequester(focusRequester),
@@ -305,13 +345,13 @@ fun InsertionDialog(
                                                     datePickerState.selectedDateMillis?.also {
                                                         if (isExpireDate) {
                                                             expirationDate =
-                                                                dateWithFormat(
+                                                                pickerDateWithFormat(
                                                                     it,
                                                                     AppRepo.getDateFormat()
                                                                 )
                                                         } else {
                                                             productionDate =
-                                                                dateWithFormat(
+                                                                pickerDateWithFormat(
                                                                     it,
                                                                     AppRepo.getDateFormat()
                                                                 )
@@ -504,6 +544,7 @@ fun InsertionDialog(
                                         amount = amount,
                                         tips = tips
                                     )
+                                    barcodeKey?.let { BarcodeCatalog.remember(context, it, foodName) }
                                     EffectUtil.playVibrationEffect(context)
                                     onDismiss.invoke()
                                     onFoodInfoCreated.invoke(foodInfo)

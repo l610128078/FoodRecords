@@ -1,94 +1,48 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.utils
 
 import lying.fengfeng.foodrecords.entities.FoodInfo
+import lying.fengfeng.foodrecords.notification.ExpiryReminderPolicy
 import lying.fengfeng.foodrecords.repository.AppRepo
-import java.text.ParseException
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneOffset
-import java.util.Calendar
+import java.time.ZoneId
 import java.util.Locale
 
 object DateUtil {
-
-    val oneDayMillis = 24 * 3600 * 1000
-
     fun dateWithFormat(date: Long, format: String): String {
-        if (date == 0L) return ""
-        val dateFormatter = SimpleDateFormat(format, Locale.getDefault())
-        return dateFormatter.format(date)
+        if (date <= 0) return ""
+        return SimpleDateFormat(format, Locale.getDefault()).format(date)
     }
 
-    fun dateTimeStamp(dateString: String): Long {
-        val dateFormatter = SimpleDateFormat(AppRepo.getDateFormat(), Locale.getDefault())
-        return dateFormatter.parse(dateString)?.time ?: 0
-    }
+    fun dateTimeStamp(dateString: String): Long = validateDateFormat(dateString).toLong()
 
-    fun todayMillis(): Long {
-        val localDate = LocalDate.now()
-        val startTime = LocalDateTime.of(localDate, LocalTime.MIDNIGHT)
-        val startInstant = startTime.toInstant(ZoneOffset.UTC)
-        val startTimestamp = startInstant.toEpochMilli()
-        return startTimestamp
-    }
+    fun todayMillis(): Long = ExpiryReminderPolicy.localDateMillis(LocalDate.now(), ZoneId.systemDefault())
 
-    fun getRemainingDays(foodInfo: FoodInfo): Pair<Int, Boolean> {
-        val productionDate = foodInfo.productionDate
-        val shelfLife = foodInfo.shelfLife
-        val expirationDate = foodInfo.expirationDate
-        // 加1是因爲保質期當天不算過期
-        if (expirationDate == "0") {
-            val todayBeginningMillis = getBeginningMillis(System.currentTimeMillis())
-            val expirationTimeMillis = getBeginningMillis(productionDate.toLong()) + shelfLife.toLong() * oneDayMillis
-            val result = ((expirationTimeMillis - todayBeginningMillis) / oneDayMillis).toInt() + 1
-            return if (result > 0) Pair(result, false) else Pair(-result, true)
-        } else {
-            val result = ((getBeginningMillis(expirationDate.toLong()) - getBeginningMillis(System.currentTimeMillis()))/ oneDayMillis)
-                .toInt() + 1
-            return if (result > 0) Pair(result, false) else Pair(-result, true)
-        }
-    }
+    fun pickerTodayMillis(): Long = ExpiryReminderPolicy.pickerDateMillis(LocalDate.now())
+
+    fun pickerDateWithFormat(pickerMillis: Long, format: String): String =
+        dateWithFormat(ExpiryReminderPolicy.pickerToStoredMillis(pickerMillis, ZoneId.systemDefault()), format)
+
+    fun getRemainingDays(foodInfo: FoodInfo): Pair<Int, Boolean> =
+        ExpiryReminderPolicy.inclusiveRemaining(ExpiryReminderPolicy.daysUntilExpiry(
+            foodInfo.productionDate, foodInfo.shelfLife, foodInfo.expirationDate,
+            LocalDate.now(), ZoneId.systemDefault()))
 
     fun getExpirationDate(foodInfo: FoodInfo): String {
-        val productionDate = foodInfo.productionDate
-        val shelfLife = foodInfo.shelfLife
-        val expirationDate = foodInfo.expirationDate
-        val dateFormatter = SimpleDateFormat(AppRepo.getDateFormat(), Locale.getDefault())
-        if (expirationDate == "0") {
-            val productionTimeMillis = productionDate.toLong()
-            val expirationTimeMillis = productionTimeMillis + shelfLife.toLong() * 24 * 60 * 60 * 1000
-            return dateFormatter.format(expirationTimeMillis)
-        } else {
-            return dateFormatter.format(expirationDate.toLong())
-        }
+        val zone = ZoneId.systemDefault()
+        val expiry = ExpiryReminderPolicy.expiryDate(foodInfo.productionDate, foodInfo.shelfLife,
+            foodInfo.expirationDate, zone) ?: return ""
+        return dateWithFormat(ExpiryReminderPolicy.localDateMillis(expiry, zone), AppRepo.getDateFormat())
     }
 
     fun validateDateFormat(date: String): String {
-        val dateFormatter = SimpleDateFormat(AppRepo.getDateFormat(), Locale.getDefault())
-        return try {
-            val parsedDate = dateFormatter.parse(date)
-            parsedDate?.time.toString()
-        } catch (e: ParseException) {
-            "0"
-        }
-    }
-
-    fun millisFromNowTo(hour: Int): Long {
-        val currentTime = Calendar.getInstance()
-        val notificationTime = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-        }
-        if (currentTime.after(notificationTime)) {
-            notificationTime.add(Calendar.DAY_OF_YEAR, 1)
-        }
-        return notificationTime.timeInMillis - currentTime.timeInMillis
-    }
-
-    private fun getBeginningMillis(ts: Long): Long {
-        return (ts - (ts % oneDayMillis))
+        if (date.isBlank()) return "0"
+        val format = SimpleDateFormat(AppRepo.getDateFormat(), Locale.getDefault()).apply { isLenient = false }
+        val position = ParsePosition(0)
+        val parsed = format.parse(date, position)
+        return if (parsed != null && position.index == date.length) parsed.time.toString() else "0"
     }
 }
