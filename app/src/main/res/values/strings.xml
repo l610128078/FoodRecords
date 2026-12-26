@@ -75,4 +75,16 @@
     <string name="barcode_prompt">Align the product barcode in the frame</string>
     <string name="barcode_unknown">New barcode. Enter the food name; it will be remembered when you save.</string>
     <string name="barcode_unsupported">Unsupported product barcode</string>
+    <string name="update_version">Current version: %1$s</string>
+    <string name="update_include_beta">Include test releases</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_available">New version: %1$s</string>
+    <string name="update_current">You already have the latest version.</string>
+    <string name="update_no_release">No downloadable release found yet.</string>
+    <string name="update_unknown_version">Could not compare the installed version.</string>
+    <string name="update_failed">Could not reach GitHub. Try again or open the releases page.</string>
+    <string name="update_open_release">Open release and download APK</string>
+    <string name="update_all_releases">View GitHub releases</string>
+    <string name="update_open_failed">Could not open the release page.</string>
 </resources>

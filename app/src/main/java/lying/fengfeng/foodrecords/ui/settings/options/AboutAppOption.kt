@@ -97,6 +97,7 @@ fun AboutAppOption(
 
         AnimatedVisibility(visible = infoExpanded) {
             Column {
+                GitHubUpdateOption()
                 Row(
                     modifier = Modifier.padding(12.dp)
                 ) {
