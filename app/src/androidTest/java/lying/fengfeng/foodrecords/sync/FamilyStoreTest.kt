@@ -125,4 +125,29 @@ class FamilyStoreTest {
         assertEquals("", first.list().single().tips)
         assertEquals("second", second.list().single().tips)
     }
+    @Test fun priorAckNeverClearsStaleEditorConflict() = withStore { store, _ ->
+        val original = food()
+        store.put(original)
+        val frozen = store.next()!!
+        val localEdit = original.copy(tips = "before stale editor")
+        store.put(localEdit, original)
+        val staleDraft = original.copy(foodName = "stale edit")
+        store.put(staleDraft, original)
+        assertEquals("concurrent", store.conflicts().single().reason)
+        store.accepted(frozen, RemoteChange(original.uuid, 1, 1, original.toJson().toString()))
+        assertEquals("concurrent", store.conflicts().single().reason)
+        assertNull(store.next())
+        assertEquals(staleDraft, store.list().single())
+    }
+    @Test fun invalidConflictCannotBeResentUnchanged() = withStore { store, _ ->
+        val item = food()
+        store.put(item)
+        store.conflict(store.next()!!, null, "invalid")
+        val conflict = store.conflicts().single()
+        try { store.resolve(conflict, true); fail("Invalid conflict replayed") }
+        catch (_: IllegalArgumentException) {}
+        assertEquals(1, store.pendingCount())
+        assertNull(store.next())
+        assertEquals(item, store.list().single())
+    }
 }

@@ -41,9 +41,9 @@ object AppRepo {
     private val inventoryVersion = MutableStateFlow(0L)
     val inventoryChanges = inventoryVersion.asStateFlow()
 
-    fun notifyInventoryChanged() {
+    fun notifyInventoryChanged(scheduleReminder: Boolean = true) {
         synchronized(inventoryVersion) { inventoryVersion.value++ }
-        runCatching { ReminderScheduler.inventoryChanged(app) }
+        if (scheduleReminder) runCatching { ReminderScheduler.inventoryChanged(app) }
     }
 
     private lateinit var typeInfoDB: FoodTypeInfoDatabase

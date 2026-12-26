@@ -47,7 +47,6 @@ fun FoodRecordsApp() {
     var showDialog by remember { appViewModel.isDialogShown }
     var showSearchDialog by remember { appViewModel.isSearchDialogShown }
 
-    val navController = rememberNavController()
     val context = LocalContext.current
     val generation by FamilySync.scope.collectAsState()
     val syncView by FamilySync.view.collectAsState()
@@ -77,6 +76,7 @@ fun FoodRecordsApp() {
         themeOption = themeOption
     ) {
         key(generation) {
+        val navController = rememberNavController()
         CompositionLocalProvider(LocalScreenParams provides screenParams, LocalActivityContext provides context) {
             Scaffold(
                 snackbarHost = {
@@ -86,7 +86,7 @@ fun FoodRecordsApp() {
                     FoodRecordsTopBar(syncView.member?.familyName ?: context.getString(R.string.app_name))
                 },
                 bottomBar = {
-                    FoodRecordsBottomBar(
+                    if (ready) FoodRecordsBottomBar(
                         navController = navController,
                         fabOnClick = {
                             if (ready) showDialog = true

@@ -187,9 +187,9 @@ internal class FamilyStore(private val directory: File) {
             // If another writer changed fields while a quantity operation was pending, a later
             // absolute write cannot silently replay a stale snapshot. Ask the user first.
             val changedUnderUs = jsonFood(op.expected) != jsonFood(change.food) || rev > change.revision
-            var conflict: String? = null
+            var conflict = old.conflict
             var local = old.local
-            if (changedUnderUs) {
+            if (changedUnderUs && conflict == null) {
                 val allDeltas = db.rawQuery("SELECT kind,delta FROM outbox WHERE id=? ORDER BY rowid", arrayOf(op.id)).use { c ->
                     var total = 0L
                     var only = true
@@ -221,6 +221,7 @@ internal class FamilyStore(private val directory: File) {
         val old = get(db, id)
         check(old.conflict == expected.reason && old.remoteRevision == expected.remoteRevision &&
             jsonFood(old.local) == expected.local && jsonFood(old.remote) == expected.remote) { "Conflict changed" }
+        require(!keepLocal || old.conflict != "invalid") { "Edit invalid record before retrying" }
         db.delete("outbox", "id=?", arrayOf(id))
         if (!keepLocal) set(db, id, Record(old.remote, old.remoteRevision, old.remote, old.remoteRevision, null))
         else if (old.remoteRevision > 0 && old.remote == null && old.local != null) {

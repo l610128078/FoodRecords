@@ -138,13 +138,9 @@ fun FoodRecordsTopBar(title: String) {
     )
 
     LaunchedEffect(key1 = Unit) {
-        CoroutineScope(Dispatchers.IO).launch {
-            while (true) {
-                delay(1000)
-                withContext(Dispatchers.Main) {
-                    currentDate = getCurrentDate()
-                }
-            }
+        while (true) {
+            delay(1000)
+            currentDate = getCurrentDate()
         }
     }
 }

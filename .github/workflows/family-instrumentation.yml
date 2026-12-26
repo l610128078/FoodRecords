@@ -1,0 +1,77 @@
+name: Family SQLite instrumentation
+on:
+  push:
+    branches: ["main", "dev/**"]
+    paths:
+      - 'app/src/main/java/lying/fengfeng/foodrecords/sync/**'
+      - 'app/src/androidTest/java/lying/fengfeng/foodrecords/sync/**'
+      - '.github/workflows/family-instrumentation.yml'
+  pull_request:
+    branches: ["main"]
+    paths:
+      - 'app/src/main/java/lying/fengfeng/foodrecords/sync/**'
+      - 'app/src/androidTest/java/lying/fengfeng/foodrecords/sync/**'
+      - '.github/workflows/family-instrumentation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: family-emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sqlite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: gradle
+      - name: Build test APK
+        run: |
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then sdkmanager="$(command -v sdkmanager)"; fi
+          if [ ! -f "${ANDROID_HOME}/platforms/android-36/android.jar" ] || [ ! -x "${ANDROID_HOME}/build-tools/36.0.0/aapt2" ]; then
+            "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+      - name: Run on Android emulator without release secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+          if [ ! -x "$sdkmanager" ]; then sdkmanager="$(command -v sdkmanager)"; fi
+          if [ ! -x "$avdmanager" ]; then avdmanager="$(command -v avdmanager)"; fi
+          image="system-images;android-30;google_apis;x86_64"
+          "$sdkmanager" "emulator" "platform-tools" "$image"
+          echo no | "$avdmanager" create avd --force -n family-ci -k "$image" --device pixel_2
+          adb="${ANDROID_HOME}/platform-tools/adb"
+          "${ANDROID_HOME}/emulator/emulator" -avd family-ci -no-window -noaudio \
+            -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 -no-snapshot \
+            > emulator.log 2>&1 &
+          pid=$!
+          cleanup() {
+            "$adb" emu kill >/dev/null 2>&1 || true
+            kill "$pid" >/dev/null 2>&1 || true
+            wait "$pid" 2>/dev/null || true
+            tail -100 emulator.log || true
+          }
+          trap cleanup EXIT
+          export ADB_FOR_TEST="$adb"
+          timeout 180s bash -e -c '
+            "$ADB_FOR_TEST" wait-for-device
+            until [ "$("$ADB_FOR_TEST" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done
+          '
+          "$adb" shell input keyevent 82 || true
+          "$adb" install -r app/build/outputs/apk/debug/app-debug.apk
+          "$adb" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          "$adb" shell am instrument -w -e class lying.fengfeng.foodrecords.sync.FamilyStoreTest \
+             io.github.l610128078.foodrecords.debug.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.txt
+          grep -E 'OK \(9 tests\)' instrumentation.txt

@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.dice
 
 import android.widget.Toast
@@ -18,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,16 +68,15 @@ fun RollScreen() {
             viewModel(viewModelStoreOwner = (activityContext as MainActivity))
         val foodInfoList: List<FoodInfo> = appViewModel.foodInfoList
 
-        val pagerState = rememberPagerState(pageCount = {
-            foodInfoList.size
-        })
         val isNewUI by remember { appViewModel.isNewUI }
 
         val notExpiredFoodList = foodInfoList.filterNot { foodInfo ->
             val (_, isExpired) = DateUtil.getRemainingDays(foodInfo)
-            isExpired
+            isExpired || foodInfo.amount <= 0
         }
-        var isNotExpiredFoodInfoEmpty by remember { mutableStateOf(notExpiredFoodList.isEmpty()) }
+        val currentAvailable by rememberUpdatedState(notExpiredFoodList)
+        val pagerState = rememberPagerState(pageCount = { currentAvailable.size })
+        val isNotExpiredFoodInfoEmpty = notExpiredFoodList.isEmpty()
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -103,10 +105,6 @@ fun RollScreen() {
         Box(
             modifier = Modifier.fillMaxWidth()
         ) {
-            LaunchedEffect(key1 = notExpiredFoodList.size) {
-                isNotExpiredFoodInfoEmpty = notExpiredFoodList.isEmpty()
-            }
-
             if (isNotExpiredFoodInfoEmpty) {
                 EmptyView()
             } else {
@@ -116,6 +114,7 @@ fun RollScreen() {
 
         IconButton(
             onClick = {
+                if (notExpiredFoodList.isEmpty()) return@IconButton
                 if (notExpiredFoodList.size == 1) {
                     Toast.makeText(context, context.getString(R.string.only_one), Toast.LENGTH_SHORT).show()
                     return@IconButton
@@ -131,7 +130,9 @@ fun RollScreen() {
                     for ((pageIndex, pageValue) in pageList.withIndex()) {
                         delay(smoothList[pageIndex].toLong())
 
-                        val indexOfCard = notExpiredFoodList.indexOf(pageValue)
+                        if (currentAvailable != notExpiredFoodList) return@launch
+                        val indexOfCard = currentAvailable.indexOf(pageValue)
+                        if (indexOfCard < 0) return@launch
                         pagerState.scrollToPage(
                             page = indexOfCard
                         )
@@ -192,14 +193,15 @@ fun DiceView(cardDataList: List<FoodInfo>, pagerState: PagerState, isNewUI: Bool
                 userScrollEnabled = false,
                 modifier = Modifier.fillMaxWidth()
             ) { page ->
+                val item = cardDataList.getOrNull(page) ?: return@HorizontalPager
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isNewUI) {
-                        FoodInfoCardNew(foodInfo = cardDataList[page])
+                        FoodInfoCardNew(foodInfo = item)
                     } else {
-                        FoodInfoCard(foodInfo = cardDataList[page], modifier = Modifier.fillMaxWidth(0.6f))
+                        FoodInfoCard(foodInfo = item, modifier = Modifier.fillMaxWidth(0.6f))
                     }
                 }
             }

@@ -15,6 +15,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.entities.FoodInfo
+import lying.fengfeng.foodrecords.utils.DateUtil
+import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.sync.*
 import java.text.DateFormat
 import java.util.Date
@@ -141,10 +143,10 @@ internal fun FamilySyncOption() {
                             Text(stringResource(R.string.family_local_version) + " " + describe(conflict.local))
                             Text(stringResource(R.string.family_remote_version) + " " + describe(conflict.remote))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { conflictConfirmation = conflict to true }, enabled = !busy && conflict.reason != "invalid") {
+                                TextButton(onClick = { conflictConfirmation = conflict to true }, enabled = !busy && view.phase != SyncPhase.SYNCING && conflict.reason != "invalid") {
                                     Text(stringResource(R.string.family_keep_local))
                                 }
-                                TextButton(onClick = { conflictConfirmation = conflict to false }, enabled = !busy) {
+                                TextButton(onClick = { conflictConfirmation = conflict to false }, enabled = !busy && view.phase != SyncPhase.SYNCING) {
                                     Text(stringResource(R.string.family_use_remote))
                                 }
                             }
@@ -183,5 +185,6 @@ internal fun FamilySyncOption() {
 private fun describe(food: FoodInfo?): String {
     if (food == null) return stringResource(R.string.family_deleted)
     return stringResource(R.string.family_food_description, food.foodName, food.amount,
-        food.foodType, food.productionDate, food.expirationDate, food.shelfLife, food.tips)
+        food.foodType, DateUtil.dateWithFormat(food.productionDate.toLongOrNull() ?: 0L, AppRepo.getDateFormat()),
+        DateUtil.getExpirationDate(food), food.shelfLife, food.tips)
 }

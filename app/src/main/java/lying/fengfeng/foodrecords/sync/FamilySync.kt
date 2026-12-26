@@ -145,7 +145,7 @@ internal object FamilySync {
     }
     fun inventoryChanged() {
         synchronized(lock) { active?.let { refreshLocked(it) } }
-        request()
+        request(append = true)
     }
 
     fun schedule() {
@@ -156,9 +156,10 @@ internal object FamilySync {
                 .setConstraints(constraints).build())
         request()
     }
-    fun request() {
+    fun request(append: Boolean = false) {
         if (active == null) return
-        WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.KEEP,
+        WorkManager.getInstance(context).enqueueUniqueWork(NOW,
+            if (append) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP,
             OneTimeWorkRequestBuilder<FamilySyncWorker>().setConstraints(constraints)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build())
     }
@@ -176,7 +177,7 @@ internal object FamilySync {
 
     private fun assertCurrent(a: Active) { if (!current(a)) throw IOException("Disconnected") }
 
-    private fun pull(a: Active) {
+    private fun pull(a: Active, onChanges: () -> Unit) {
         repeat(40) {
             val cursor = synchronized(lock) { assertCurrent(a); a.store.cursor() }
             val response = FamilyProtocol.successful(request(a, "/v1/changes?cursor=$cursor&limit=100"))
@@ -187,7 +188,7 @@ internal object FamilySync {
             val more = response.getBoolean("has_more")
             require(!more || next > cursor)
             synchronized(lock) { assertCurrent(a); a.store.pull(changes, next) }
-            if (changes.isNotEmpty()) AppRepo.notifyInventoryChanged()
+            if (changes.isNotEmpty()) onChanges()
             if (!more) return
         }
         throw IOException("More pages")
@@ -203,8 +204,10 @@ internal object FamilySync {
                 }
                 refreshLocked(a, SyncPhase.SYNCING)
             }
+            var changed = false
+            val onChanges = { changed = true; AppRepo.notifyInventoryChanged(scheduleReminder = false) }
             try {
-                pull(a)
+                pull(a, onChanges)
                 var exhausted = true
                 for (index in 0 until 150) {
                     val operation = synchronized(lock) { assertCurrent(a); a.store.next() }
@@ -222,9 +225,9 @@ internal object FamilySync {
                         }
                         refreshLocked(a)
                     }
-                    AppRepo.notifyInventoryChanged()
+                    onChanges()
                 }
-                pull(a)
+                pull(a, onChanges)
                 synchronized(lock) { refreshLocked(a, SyncPhase.READY) }
                 !exhausted
             } catch (e: CancellationException) { throw e }
@@ -242,12 +245,15 @@ internal object FamilySync {
                     refreshLocked(a, phase)
                     blocked
                 }
+            } finally {
+                if (changed && current(a)) AppRepo.notifyInventoryChanged()
             }
         }
     }
 
     suspend fun resolve(conflict: SyncConflict, keepLocal: Boolean) = withContext(Dispatchers.IO) {
         synchronized(lock) {
+            check(_view.value.phase != SyncPhase.SYNCING) { "Sync in progress" }
             active?.let { it.store.resolve(conflict, keepLocal); refreshLocked(it) }
         }
         AppRepo.notifyInventoryChanged()
