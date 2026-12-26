@@ -1,0 +1,67 @@
+name: One-shot signed FoodRecords prerelease
+on:
+  push:
+    branches: ['release/v2.2.11-beta.1-staging']
+    paths: ['.github/workflows/upload-signed-v2.2.11-beta.1.yml']
+permissions:
+  contents: write
+concurrency:
+  group: signed-release-v2.2.11-beta.1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'l610128078/FoodRecords' && github.event.before == '63efe7f8cc6d6b3ca64379587b793b28c7de0e61' && github.ref == 'refs/heads/release/v2.2.11-beta.1-staging'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify reviewed source and signed APK
+        env:
+          SOURCE_SHA: 63efe7f8cc6d6b3ca64379587b793b28c7de0e61
+          APK_SHA: 40226da8273f95c546f56e9a9c269931cee427479d57e6608e9b55d48f285acc
+          APK_FILE: FoodRecords-2.2.11-beta.1.apk
+          CERT_SHA: 9c8c050ca09739f46acbb4a1f410f1879fbc8753647548eefa5e5e06395beb35
+          VERSION: 2.2.11-beta.1
+          CODE: "25"
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p signed
+          cat release-upload/part-* > "signed/$APK_FILE"
+          cd signed
+          printf '%s  %s\n' "$APK_SHA" "$APK_FILE" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$sdk/apksigner" ] || [ ! -x "$sdk/aapt2" ] || [ ! -x "$sdk/zipalign" ]; then
+            sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$sdkmanager" ]; then sdkmanager="$(command -v sdkmanager)"; fi
+            "$sdkmanager" "build-tools;36.0.0"
+          fi
+          test -x "$sdk/apksigner" && test -x "$sdk/aapt2" && test -x "$sdk/zipalign"
+          "$sdk/zipalign" -c -P 16 4 "$APK_FILE"
+          cert="$("$sdk/apksigner" verify --verbose --print-certs "$APK_FILE")"
+          printf '%s\n' "$cert"
+          test "$(printf '%s\n' "$cert" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')" = "$CERT_SHA"
+          test "$(printf '%s\n' "$cert" | grep -Ec '^Signer #[0-9]+ certificate SHA-256 digest: ')" = 1
+          badging="$("$sdk/aapt2" dump badging "$APK_FILE")"
+          printf '%s\n' "$badging" | grep -F "package: name='io.github.l610128078.foodrecords' versionCode='$CODE' versionName='$VERSION'"
+          unzip -p "$APK_FILE" assets/LICENSE | cmp - ../LICENSE
+          unzip -p "$APK_FILE" assets/NOTICE | cmp - ../NOTICE
+      - name: Publish verified prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: 63efe7f8cc6d6b3ca64379587b793b28c7de0e61
+          APK_FILE: FoodRecords-2.2.11-beta.1.apk
+          TAG: v2.2.11-beta.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Release already exists; stop."; exit 1; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then echo "Tag already exists; stop."; exit 1; fi
+          gh release create "$TAG" "signed/$APK_FILE" signed/SHA256SUMS LICENSE NOTICE --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "小冰箱 $TAG 测试版" --notes-file release-upload/notes.md --prerelease
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease,isDraft,assets,url
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha | grep -Fx "$SOURCE_SHA"
