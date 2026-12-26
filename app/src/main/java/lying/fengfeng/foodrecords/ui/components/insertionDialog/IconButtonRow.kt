@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components.insertionDialog
 
 import androidx.compose.animation.core.animateDp
@@ -36,7 +38,8 @@ fun IconButtonRow(
     cameraStatus: CameraStatus,
     onChecked: () -> Unit,
     onClosed: () -> Unit,
-    onCameraCaptured: () -> Unit
+    onCameraCaptured: () -> Unit,
+    controlsEnabled: Boolean = true
 ) {
     val buttonsContracted = updateTransition(cameraStatus, label = "IconButtonsContracted")
 
@@ -140,7 +143,7 @@ fun IconButtonRow(
                     .alpha(edgeButtonAlpha)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainer),
-                enabled = (cameraStatus != CameraStatus.PREVIEWING)
+                enabled = controlsEnabled && (cameraStatus != CameraStatus.PREVIEWING)
             ) {
                 Icon(Icons.Filled.Close, contentDescription = null)
             }
@@ -152,7 +155,7 @@ fun IconButtonRow(
                     .alpha(edgeButtonAlpha)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainer),
-                enabled = (cameraStatus != CameraStatus.PREVIEWING)
+                enabled = controlsEnabled && (cameraStatus != CameraStatus.PREVIEWING)
             ) {
                 Icon(Icons.Filled.Check, contentDescription = null)
             }
@@ -163,7 +166,7 @@ fun IconButtonRow(
                     .alpha(centerButtonAlpha)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainer),
-                enabled = (cameraStatus == CameraStatus.PREVIEWING)
+                enabled = controlsEnabled && (cameraStatus == CameraStatus.PREVIEWING)
             ) {
                 Icon(Icons.Filled.Camera, contentDescription = null)
             }

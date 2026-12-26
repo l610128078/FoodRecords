@@ -37,4 +37,5 @@
     <string name="receipt_recognizing">Recognizing receipt on device…</string>
     <string name="receipt_ocr_failed">Could not recognize this image. Try a clearer photo or paste receipt text.</string>
     <string name="receipt_cancel_recognition">Cancel recognition</string>
+    <string name="receipt_family_consent">I agree to share only these confirmed inventory fields with this family. The original receipt image and full transcript are not shared.</string>
 </resources>

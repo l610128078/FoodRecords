@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!sync_server.py
+!gunicorn.conf.py
+!food_catalog_v1.json

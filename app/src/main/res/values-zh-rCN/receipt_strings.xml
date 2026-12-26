@@ -37,4 +37,5 @@
     <string name="receipt_recognizing">正在手机本地识别小票…</string>
     <string name="receipt_ocr_failed">图片识别失败。请重新拍摄清晰小票，或粘贴小票文字。</string>
     <string name="receipt_cancel_recognition">取消识别</string>
+    <string name="receipt_family_consent">我同意将这些已确认的库存字段共享给当前家庭；不会共享原始小票图片或完整识别文本。</string>
 </resources>

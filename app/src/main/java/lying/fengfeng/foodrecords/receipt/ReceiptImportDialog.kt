@@ -84,7 +84,8 @@ private fun disposeCameraFile(context: Context, file: File?) {
 @Composable
 fun ReceiptImportDialog(
     onDismiss: () -> Unit,
-    saveEntries: suspend (List<CsvBackup.Entry>) -> Unit
+    sharedInventory: Boolean = false,
+    saveEntries: suspend (List<CsvBackup.Entry>, Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -94,6 +95,7 @@ fun ReceiptImportDialog(
     var showRaw by remember { mutableStateOf(false) }
     var phase by remember { mutableStateOf(ReceiptPhase.IDLE) }
     val busy = phase.busy
+    var sharedConsent by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var pickerTarget by remember { mutableStateOf<String?>(null) }
     var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
@@ -193,7 +195,7 @@ fun ReceiptImportDialog(
     }
     val selected = drafts.filter { it.selected }
     val canSave = !busy && pendingRead == null && pendingCapture == null && selected.isNotEmpty() &&
-        selected.all { it.isValid() } && (purchaseDate.isBlank() || parsedDate(purchaseDate) != null)
+        (!sharedInventory || sharedConsent) && selected.all { it.isValid() && (!sharedInventory || (it.expiryMillis(ZoneId.systemDefault()) ?: 0L) <= 9_999_999_999_999L) } && (purchaseDate.isBlank() || parsedDate(purchaseDate) != null)
 
     Dialog(
         onDismissRequest = { close() },
@@ -285,6 +287,10 @@ fun ReceiptImportDialog(
                     }
                 }
                 Text(stringResource(R.string.receipt_selected_count, selected.size), style = MaterialTheme.typography.bodyMedium)
+                if (sharedInventory) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(sharedConsent, { sharedConsent = it }, enabled = !busy)
+                    Text(stringResource(R.string.receipt_family_consent))
+                }
                 Button(onClick = {
                     // Capture explicitly confirmed data; purchase date is *only* a note.
                     if (!canSave || phase.busy) return@Button
@@ -307,7 +313,7 @@ fun ReceiptImportDialog(
                                     uuid = item.id, amount = item.amount.toInt(), tips = notes
                                 ), null)
                             }
-                            saveEntries(entries)
+                            saveEntries(entries, sharedConsent)
                             onDismiss()
                         } catch (e: CancellationException) {
                             throw e

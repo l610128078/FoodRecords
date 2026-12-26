@@ -1,0 +1,20 @@
+# Example only. Insert into a NEW TLS server block for a dedicated hostname.
+# Do not replace an existing website/panel vhost. Configure a valid certificate
+# and test nginx -t before reloading. HTTP site should redirect to HTTPS.
+location /v1/ {
+    client_max_body_size 64k;
+    client_body_timeout 15s;
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 30s;
+    proxy_send_timeout 30s;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_pass http://127.0.0.1:18765;
+    access_log off;
+}
+location / {
+    return 404;
+}

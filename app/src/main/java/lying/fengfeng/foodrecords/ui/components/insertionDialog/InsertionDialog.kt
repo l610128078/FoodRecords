@@ -6,6 +6,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.MenuBook
+import lying.fengfeng.foodrecords.ui.components.catalog.FoodCatalogSuggestionDialog
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -56,6 +58,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import lying.fengfeng.foodrecords.sync.InventoryScope
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -102,14 +106,18 @@ import androidx.compose.ui.res.stringResource
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InsertionDialog(
+internal fun InsertionDialog(
     shelfLifeList: List<ShelfLifeInfo>,
     foodTypeList: List<FoodTypeInfo>,
     onDismiss: () -> Unit,
-    onFoodInfoCreated: (FoodInfo) -> Unit,
+    onFoodInfoCreated: suspend (FoodInfo, FoodInfo?, InventoryScope) -> Boolean,
     existedFoodInfo: FoodInfo? = null
 ) {
     val context = LocalContext.current
+    val originalEdit = remember(existedFoodInfo?.uuid) { existedFoodInfo?.copy() }
+    val inventory = remember { AppRepo.inventoryScope() }
+    val saveScope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
 
     // viewModel's lifecycle is the same as this dialog
     // fill existed params or create a set of new params
@@ -131,6 +139,7 @@ fun InsertionDialog(
     var amount by remember { dialogViewModel.amount }
     var tips by remember { dialogViewModel.tips }
     var barcodeKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var catalogShown by rememberSaveable { mutableStateOf(false) }
     val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
         val key = BarcodeCatalog.productKey(result.formatName, result.contents)
         if (key != null) {
@@ -158,8 +167,10 @@ fun InsertionDialog(
 
         Dialog(
             onDismissRequest = {
-                cameraStatus = CameraStatus.IDLE
-                onDismiss.invoke()
+                if (!saving) {
+                    cameraStatus = CameraStatus.IDLE
+                    onDismiss.invoke()
+                }
             },
             properties = DialogProperties(
                 usePlatformDefaultWidth = false,
@@ -182,17 +193,54 @@ fun InsertionDialog(
                         )
 
                 ) {
-                    Text(
-                        text = if (existedFoodInfo == null) stringResource(R.string.title_add_new) else stringResource(R.string.edit),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .padding(start = 24.dp, top = 10.dp),
-                        style = TextStyle(
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Bold
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (existedFoodInfo == null) stringResource(R.string.title_add_new) else stringResource(R.string.edit),
+                            modifier = Modifier.weight(1f).wrapContentHeight(),
+                            style = TextStyle(fontSize = 36.sp, fontWeight = FontWeight.Bold)
                         )
-                    )
+                        TextButton(
+                            enabled = cameraStatus != CameraStatus.PREVIEWING,
+                            onClick = { catalogShown = true }
+                        ) {
+                            Icon(Icons.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(stringResource(R.string.catalog_short_title))
+                        }
+                    }
+                    if (catalogShown) {
+                        FoodCatalogSuggestionDialog(
+                            query = foodName,
+                            onDismiss = { catalogShown = false },
+                            allowApply = !isExpireDate && expirationDate.isBlank() && productionDate.isNotBlank(),
+                            startDateDisplay = productionDate,
+                            onSelectedReference = { entry ->
+                                // A printed expiry is authoritative; a reference only adjusts the
+                                // duration field after explicit confirmation, never either date.
+                                if (!isExpireDate && expirationDate.isBlank() && productionDate.isNotBlank()) {
+                                    val reference = context.getString(
+                                        R.string.catalog_reference_note, entry.name, entry.conditions,
+                                        entry.temperature, entry.minDays, entry.maxDays,
+                                        entry.referenceReminderDays, entry.evidenceUrl
+                                    )
+                                    // Keep visible provenance alongside existing user notes. Never
+                                    // replace either date; explicitly chosen reference days only.
+                                    val nextTips = if (tips.contains(reference)) tips
+                                        else listOf(tips, reference).filter { it.isNotBlank() }.joinToString("\n")
+                                    if (nextTips.length <= 4000) {
+                                        if (foodName.isBlank()) foodName = entry.name
+                                        shelfLife = entry.referenceReminderDays.toString()
+                                        tips = nextTips
+                                    } else {
+                                        Toast.makeText(context, context.getString(R.string.catalog_notes_too_long),
+                                            Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            }
+                        )
+                    }
 
                     Row {
                         Column(
@@ -525,7 +573,9 @@ fun InsertionDialog(
                                     .fillMaxSize()
                                     .padding(vertical = 4.dp),
                                 cameraStatus = cameraStatus,
+                                controlsEnabled = !saving,
                                 onChecked = {
+                                    if (saving) return@IconButtonRow
                                     if (foodName.isEmpty() || foodName.isBlank()) {
                                         Toast.makeText(
                                             context,
@@ -544,18 +594,27 @@ fun InsertionDialog(
                                         amount = amount,
                                         tips = tips
                                     )
-                                    barcodeKey?.let { BarcodeCatalog.remember(context, it, foodName) }
-                                    EffectUtil.playVibrationEffect(context)
-                                    onDismiss.invoke()
-                                    onFoodInfoCreated.invoke(foodInfo)
+                                    saving = true
+                                    val code = barcodeKey
+                                    saveScope.launch {
+                                        try {
+                                            if (onFoodInfoCreated(foodInfo, originalEdit, inventory)) {
+                                                code?.let { BarcodeCatalog.remember(context, it, foodInfo.foodName) }
+                                                EffectUtil.playVibrationEffect(context)
+                                                onDismiss.invoke()
+                                            } else Toast.makeText(context, R.string.family_write_failed, Toast.LENGTH_LONG).show()
+                                        } finally { saving = false }
+                                    }
                                 },
                                 onClosed = {
-                                    EffectUtil.playVibrationEffect(context)
-                                    onDismiss.invoke()
+                                    if (!saving) {
+                                        EffectUtil.playVibrationEffect(context)
+                                        onDismiss.invoke()
+                                    }
                                 },
                                 onCameraCaptured = {
                                     EffectUtil.playVibrationEffect(context)
-                                    val file = File(AppRepo.getPicturePath(uuid))
+                                    val file = File(AppRepo.getPicturePath(uuid, inventory))
                                     dialogViewModel.uuid.value = uuid
                                     cameraSession.controller.takePicture(file) {
                                         cameraStatus = CameraStatus.IMAGE_READY

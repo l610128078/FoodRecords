@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import lying.fengfeng.foodrecords.MainActivity
 import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.repository.AppRepo
+import lying.fengfeng.foodrecords.sync.FamilySync
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
@@ -87,7 +88,8 @@ object ReminderScheduler {
         var near = 0
         var expired = 0
         val eligibleKeys = mutableSetOf<String>()
-        AppRepo.getAllFoodInfo().filter { it.amount > 0 }.forEach { food ->
+        val inventory = AppRepo.inventoryScope()
+        AppRepo.getAllFoodInfo(inventory).filter { it.amount > 0 }.forEach { food ->
             val days = ExpiryReminderPolicy.daysUntilExpiry(food.productionDate, food.shelfLife,
                 food.expirationDate, now.toLocalDate(), now.zone) ?: return@forEach
             if (days < 0) {
@@ -98,7 +100,7 @@ object ReminderScheduler {
                 eligibleKeys.add(food.uuid)
             }
         }
-        val notifiedKeys = AppRepo.getNotifiedExpiryKeys(day)
+        val notifiedKeys = AppRepo.getNotifiedExpiryKeys(day, inventory)
         if (ExpiryReminderPolicy.newKeys(eligibleKeys, notifiedKeys).isNotEmpty() &&
             AppRepo.isNotificationEnabled()) {
             val systemManager = context.getSystemService(NotificationManager::class.java)
@@ -121,8 +123,10 @@ object ReminderScheduler {
                 .build()
             if (!manager.areNotificationsEnabled()) return
             try {
-                manager.notify(1, notification)
-                AppRepo.setNotifiedExpiryKeys(day, notifiedKeys + eligibleKeys)
+                FamilySync.access(inventory) {
+                    manager.notify(1, notification)
+                    AppRepo.setNotifiedExpiryKeys(day, notifiedKeys + eligibleKeys, inventory)
+                }
             } catch (_: SecurityException) {
                 return
             }

@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -71,7 +73,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import lying.fengfeng.foodrecords.MainActivity
+import androidx.compose.ui.res.stringResource
 import lying.fengfeng.foodrecords.R
+import lying.fengfeng.foodrecords.catalog.FoodCatalog
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.ui.FoodRecordsAppViewModel
@@ -279,17 +283,8 @@ fun FoodInfoCard(
                                 onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    if (foodInfo.amount > 1) {
-                                        foodInfo.amount -= 1
-                                        appViewModel.updateFoodInfo(foodInfo)
-                                        launch(Dispatchers.Main) {
-                                            isAmountAnimating = true
-                                        }
-                                    } else {
-                                        deleteFood(appViewModel, foodInfo)
-                                    }
-                                }
+                                appViewModel.changeFoodQuantity(foodInfo, -1)
+                                isAmountAnimating = true
                             }
                             )
 
@@ -306,13 +301,8 @@ fun FoodInfoCard(
                                 onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    foodInfo.amount += 1
-                                    appViewModel.updateFoodInfo(foodInfo)
-                                    launch(Dispatchers.Main) {
-                                        isAmountAnimating = true
-                                    }
-                                }
+                                appViewModel.changeFoodQuantity(foodInfo, 1)
+                                isAmountAnimating = true
                             }
                             )
 
@@ -347,9 +337,7 @@ fun FoodInfoCard(
                                 onClick = {
                                     EffectUtil.playVibrationEffect(context)
                                     dropDownMenuExpanded = false
-                                    coroutineScope.launch(Dispatchers.IO) {
-                                        deleteFood(appViewModel, foodInfo)
-                                    }
+                                    deleteFood(appViewModel, foodInfo)
                                 }
                             )
                         }
@@ -379,6 +367,13 @@ fun FoodInfoCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
+                if (FoodCatalog.hasReferenceReminder(foodInfo.tips, foodInfo.expirationDate)) {
+                    Text(
+                        text = stringResource(R.string.catalog_inventory_reference),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
 
@@ -389,8 +384,8 @@ fun FoodInfoCard(
                 onDismiss = {
                     isEditing = false
                 },
-                onFoodInfoCreated = {
-                    appViewModel.addOrUpdateFoodInfo(it)
+                onFoodInfoCreated = { food, expected, inventory ->
+                    appViewModel.saveDialogFood(food, expected, inventory)
                 },
                 existedFoodInfo = foodInfo
             )
@@ -436,11 +431,6 @@ fun FoodInfoCard(
 }
 
 fun deleteFood(appViewModel: FoodRecordsAppViewModel, foodInfo: FoodInfo) {
-    File(AppRepo.getPicturePath(foodInfo.uuid)).also {
-        if (it.exists()) {
-            it.delete()
-        }
-    }
     appViewModel.removeFoodInfo(foodInfo)
 }
 

@@ -3,6 +3,8 @@
 package lying.fengfeng.foodrecords.receipt
 
 import lying.fengfeng.foodrecords.notification.ExpiryReminderPolicy
+import lying.fengfeng.foodrecords.entities.FoodInfo
+import lying.fengfeng.foodrecords.sync.validId
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
@@ -56,4 +58,17 @@ internal enum class ReceiptPhase {
     IDLE, RECOGNIZING, SAVING;
     val canDismiss: Boolean get() = this != SAVING
     val busy: Boolean get() = this != IDLE
+}
+
+
+/** Final receipt field validation at the inventory boundary, independent of the OCR/UI. */
+internal fun validateReceiptFood(food: FoodInfo, sharedInventory: Boolean) {
+    val maxExpiry = if (sharedInventory) 9_999_999_999_999L else 253_402_300_799_999L
+    val expiry = food.expirationDate.toLongOrNull()
+    require(expiry != null && expiry in 1..maxExpiry && expiry.toString() == food.expirationDate)
+    require(food.productionDate == "0" && food.shelfLife == "0" && validId(food.uuid))
+    require(food.amount in 1..99999 && food.foodName.isNotBlank())
+    listOf(food.foodName to 160, food.foodType to 100, food.tips to 4000).forEach { (value, max) ->
+        require(value.length <= max && !value.contains('\u0000') && Charsets.UTF_8.newEncoder().canEncode(value))
+    }
 }

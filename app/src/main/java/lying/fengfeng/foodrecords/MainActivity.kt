@@ -23,6 +23,8 @@ import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.ui.FoodRecordsApp
 import lying.fengfeng.foodrecords.ui.FoodRecordsAppViewModel
 import lying.fengfeng.foodrecords.utils.Base64Util
+import lying.fengfeng.foodrecords.sync.InventoryScope
+import lying.fengfeng.foodrecords.sync.FamilySync
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
@@ -32,10 +34,21 @@ class MainActivity : ComponentActivity() {
     lateinit var exportLauncher: ActivityResultLauncher<String>
     lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var appViewModel: FoodRecordsAppViewModel
+    private var csvImportScope: InventoryScope? = null
+    private var csvExportScope: InventoryScope? = null
+    fun launchInventoryImport() {
+        csvImportScope = AppRepo.inventoryScope()
+        importLauncher.launch("")
+    }
+    fun launchInventoryExport() {
+        csvExportScope = AppRepo.inventoryScope()
+        exportLauncher.launch("")
+    }
 
     override fun onResume() {
         super.onResume()
         lying.fengfeng.foodrecords.notification.ReminderScheduler.catchUp(this)
+        FamilySync.request()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,14 +61,16 @@ class MainActivity : ComponentActivity() {
         }
 
         exportLauncher = registerForActivityResult(ExportActivityResultContract()) { contentUriStr ->
-            if (contentUriStr == "Empty") {
+            val inventory = csvExportScope
+            csvExportScope = null
+            if (contentUriStr == "Empty" || inventory == null || inventory.generation != FamilySync.scope.value) {
                 return@registerForActivityResult
             }
 
             lifecycleScope.launch {
                 val descriptor = contentResolver.openFileDescriptor(contentUriStr.toUri(), "w")
-                val foodInfoList = withContext(Dispatchers.IO) {
-                    AppRepo.getAllFoodInfo().map { foodInfo ->
+                val foodInfoList = try { withContext(Dispatchers.IO) {
+                    AppRepo.getAllFoodInfo(inventory).map { foodInfo ->
                         listOf(
                             foodInfo.uuid,
                             foodInfo.foodName,
@@ -65,9 +80,13 @@ class MainActivity : ComponentActivity() {
                             foodInfo.expirationDate,
                             foodInfo.tips,
                             foodInfo.amount,
-                            Base64Util.fileToBase64(AppRepo.getPicturePath(foodInfo.uuid))
+                            Base64Util.fileToBase64(AppRepo.getPicturePath(foodInfo.uuid, inventory))
                             )
                     }
+                } } catch (e: IllegalStateException) {
+                    descriptor?.close()
+                    Toast.makeText(this@MainActivity, R.string.family_csv_failed, Toast.LENGTH_LONG).show()
+                    return@launch
                 }
                 try {
                     val outputStream = FileOutputStream(descriptor?.fileDescriptor)
@@ -89,15 +108,17 @@ class MainActivity : ComponentActivity() {
         }
 
         importLauncher = registerForActivityResult(ImportActivityResultContract()) { contentUriStr ->
-            if (contentUriStr == "Empty") return@registerForActivityResult
+            val inventory = csvImportScope
+            csvImportScope = null
+            if (contentUriStr == "Empty" || inventory == null || inventory.generation != FamilySync.scope.value)
+                return@registerForActivityResult
             lifecycleScope.launch {
                 try {
                     val imported = withContext(Dispatchers.IO) {
                         val entries = contentResolver.openInputStream(contentUriStr.toUri())?.use { CsvBackup.read(it) }
                             ?: throw IOException("Cannot open backup")
-                        AppRepo.importNewFoodBackup(entries)
+                        AppRepo.importNewFoodBackup(entries, inventory)
                     }
-                    appViewModel.appendImportedFoods(imported)
                     Toast.makeText(this@MainActivity, getString(R.string.backup_import_success, imported.size),
                         Toast.LENGTH_LONG).show()
                 } catch (e: kotlinx.coroutines.CancellationException) {
