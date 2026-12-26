@@ -4,6 +4,7 @@ This is an optional local-first, self-hosted service for the Android app.
 The app must remain usable without a server. v1 synchronizes food metadata and
 quantity, **not photos**. This sync server sends no account or analytics data upstream.
 Only explicit owner-controlled invitations allow a device to join a family.
+The optional public food reference catalog is documented in [CATALOG.md](CATALOG.md).
 This branch is a review candidate; do not expose it publicly until the Android
 client and the deployment configuration have both been reviewed and tested.
 
@@ -19,6 +20,7 @@ uses the following snake_case protocol fields:
 | Method and path | Request | Success result |
 | --- | --- | --- |
 | GET /v1/health | public | 200 `{status:"ok",version:1}` |
+| GET /v1/catalog | public, no query or token required | 200 fixed UTF-8 catalog snapshot; ETag/304 supported |
 | GET /v1/me | token | 200 `{family_id,family_name,member_id,member_name,role}` |
 | POST /v1/invites | owner, `{ttl_seconds:3600}` (optional 60–86400) | 201 `{invite,expires_at}` (Unix seconds) |
 | POST /v1/join | public, `{invite,name}` | 201 `{token,member_id,family_id}` |
@@ -118,7 +120,8 @@ the proxy when available. A dedicated origin receives only this service's traffi
 
 ```bash
 cd server
-python3 -m unittest -v test_sync_server
+python3 catalog_source.py --check
+python3 -m unittest -v test_sync_server test_catalog
 # With Python 3.10+:
 python3 -m venv .venv
 .venv/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
@@ -146,7 +149,7 @@ Only use the files from a verified commit after reviewing dependencies.
 If `/opt/foodrecords-sync`, `/var/lib/foodrecords-sync`, the service name,
 or the unprivileged user is already in use, stop and inspect before proceeding.
 Create an unprivileged system user/group named `foodrecords-sync` and dedicated
-directories, then copy this server's source and config into the new code directory
+directories, then copy this server's source, `food_catalog_v1.json` and config into the new code directory
 owned by root (not writable by the service user). Create the venv in that directory
 using the supported interpreter, installing only the verified wheel from
 `requirements.txt`.

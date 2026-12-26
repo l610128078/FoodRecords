@@ -494,8 +494,60 @@ def dispatch(con, env):
     reject(404, "not_found")
 
 
+MAX_CATALOG_BYTES = 256 * 1024
+
+
+def load_catalog_payload():
+    """Read the reviewed static catalog once, independently of private SQLite."""
+    try:
+        with Path(__file__).with_name("food_catalog_v1.json").open("rb") as source:
+            payload = source.read(MAX_CATALOG_BYTES + 1)
+        if not 1 <= len(payload) <= MAX_CATALOG_BYTES:
+            return None
+        doc = json.loads(payload.decode("utf-8"))
+        if (not isinstance(doc, dict) or doc.get("schema_version") != 1
+                or not isinstance(doc.get("dataset_version"), str)
+                or not isinstance(doc.get("entries"), list) or not doc["entries"]):
+            return None
+        return payload
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        return None
+
+
 def create_app(db_path):
+    catalog = load_catalog_payload()
+    catalog_etag = ('"' + hashlib.sha256(catalog).hexdigest() + '"') if catalog is not None else None
+
     def app(env, start_response):
+        # The catalog is fixed, public, read-only and ignores any bearer token.
+        # It never accesses inventory, joins a family, logs inputs, or requires a
+        # working private database for a valid catalog read.
+        if env.get("PATH_INFO") == "/v1/catalog":
+            if env.get("REQUEST_METHOD") != "GET":
+                status, response = 404, {"error": "not_found"}
+            elif env.get("QUERY_STRING"):
+                status, response = 400, {"error": "catalog_query_not_allowed"}
+            elif catalog is None:
+                status, response = 503, {"error": "catalog_unavailable"}
+            else:
+                headers = [("Cache-Control", "public, max-age=86400"),
+                           ("ETag", catalog_etag), ("X-Content-Type-Options", "nosniff")]
+                conditional = env.get("HTTP_IF_NONE_MATCH", "")
+                if len(conditional) <= 1024 and any(
+                        x.strip() in ("*", catalog_etag, "W/" + catalog_etag)
+                        for x in conditional.split(",")):
+                    start_response("304 Not Modified", headers)
+                    return []
+                headers.extend([("Content-Type", "application/json; charset=utf-8"),
+                                ("Content-Length", str(len(catalog)))])
+                start_response("200 OK", headers)
+                return [catalog]
+            payload = dumps(response).encode("utf-8")
+            start_response(f"{status} {STATUSES[status]}", [
+                ("Content-Type", "application/json; charset=utf-8"),
+                ("Content-Length", str(len(payload))), ("Cache-Control", "no-store"),
+                ("X-Content-Type-Options", "nosniff")])
+            return [payload]
         try:
             with database(db_path) as con:
                 status, response = dispatch(con, env)

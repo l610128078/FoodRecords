@@ -52,6 +52,8 @@ def main():
                     time.sleep(.1)
             else:
                 raise RuntimeError("Gunicorn never became healthy")
+            catalog = request("/v1/catalog")
+            assert catalog["schema_version"] == 1 and catalog["entries"]
             invite = request("/v1/invites", owner["token"], {})["invite"]
             member = request("/v1/join", body={"invite": invite, "name": "Test member"})
             rid = str(uuid4())
@@ -63,7 +65,7 @@ def main():
             pulled = request("/v1/changes?cursor=0", member["token"])
             assert pulled["changes"] == [receipt["change"]]
             assert pulled["cursor"] == 1 and not pulled["has_more"]
-            print("Gunicorn HTTP smoke: health, invite, join, put, pull passed.")
+            print("Gunicorn HTTP smoke: health, public catalog, invite, join, put, pull passed.")
         finally:
             if proc.poll() is None:
                 proc.terminate()
