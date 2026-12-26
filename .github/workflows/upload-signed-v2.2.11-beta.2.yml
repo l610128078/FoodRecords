@@ -1,0 +1,145 @@
+name: One-shot signed FoodRecords prerelease
+on:
+  push:
+    branches: ['release/v2.2.11-beta.2-staging']
+    paths: ['.github/workflows/upload-signed-v2.2.11-beta.2.yml']
+permissions:
+  contents: write
+concurrency:
+  group: signed-release-v2.2.11-beta.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'l610128078/FoodRecords' && github.event.before == '29e490efd649fb84f680b0340ec29cfd0009a721' && github.ref == 'refs/heads/release/v2.2.11-beta.2-staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify reviewed source and signed APK
+        env:
+          SOURCE_SHA: 29e490efd649fb84f680b0340ec29cfd0009a721
+          APK_SHA: c1f53ee5428d2f27f512a5ee49f92f0c0cbab78edf81fba0abc0ce6091385f02
+          APK_FILE: FoodRecords-2.2.11-beta.2.apk
+          CERT_SHA: 9c8c050ca09739f46acbb4a1f410f1879fbc8753647548eefa5e5e06395beb35
+          VERSION: 2.2.11-beta.2
+          CODE: "26"
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p signed
+          cat release-upload/part-* > signed/upload.zip
+          printf '%s  %s\n' 'dbdd2bff8f3f80aa906e5eb7c1562c1ba31e489a7f5169356e34291749dd996a' signed/upload.zip | sha256sum -c
+          unzip -p signed/upload.zip "$APK_FILE" > "signed/$APK_FILE"
+          rm signed/upload.zip
+          cd signed
+          printf '%s  %s\n' "$APK_SHA" "$APK_FILE" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          if [ ! -x "$sdk/apksigner" ] || [ ! -x "$sdk/aapt2" ] || [ ! -x "$sdk/zipalign" ]; then
+            sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$sdkmanager" ]; then sdkmanager="$(command -v sdkmanager)"; fi
+            "$sdkmanager" "build-tools;36.0.0"
+          fi
+          test -x "$sdk/apksigner" && test -x "$sdk/aapt2" && test -x "$sdk/zipalign"
+          "$sdk/zipalign" -c -P 16 4 "$APK_FILE"
+          cert="$("$sdk/apksigner" verify --verbose --print-certs "$APK_FILE")"
+          printf '%s\n' "$cert"
+          test "$(printf '%s\n' "$cert" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')" = "$CERT_SHA"
+          test "$(printf '%s\n' "$cert" | grep -Ec '^Signer #[0-9]+ certificate SHA-256 digest: ')" = 1
+          badging="$("$sdk/aapt2" dump badging "$APK_FILE")"
+          printf '%s\n' "$badging" | grep -F "package: name='io.github.l610128078.foodrecords' versionCode='$CODE' versionName='$VERSION'"
+          unzip -p "$APK_FILE" assets/LICENSE | cmp - ../LICENSE
+          unzip -p "$APK_FILE" assets/NOTICE | cmp - ../NOTICE
+      - name: Verify stable-cert upgrade from first signed beta on Android emulator
+        env:
+          PKG: io.github.l610128078.foodrecords
+          PREVIOUS_SHA: 40226da8273f95c546f56e9a9c269931cee427479d57e6608e9b55d48f285acc
+          PREVIOUS_CERT: 9c8c050ca09739f46acbb4a1f410f1879fbc8753647548eefa5e5e06395beb35
+          APK_FILE: FoodRecords-2.2.11-beta.2.apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          mkdir -p "$RUNNER_TEMP/previous-beta"
+          old="$RUNNER_TEMP/previous-beta/FoodRecords-2.2.11-beta.1.apk"
+          curl -fsSL --retry 2 "https://github.com/l610128078/FoodRecords/releases/download/v2.2.11-beta.1/FoodRecords-2.2.11-beta.1.apk" -o "$old"
+          printf '%s  %s\n' "$PREVIOUS_SHA" "$old" | sha256sum -c
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          cert="$("$sdk/apksigner" verify --print-certs "$old")"
+          test "$(printf '%s\n' "$cert" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')" = "$PREVIOUS_CERT"
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager"
+          if [ ! -x "$sdkmanager" ]; then sdkmanager="$(command -v sdkmanager)"; fi
+          if [ ! -x "$avdmanager" ]; then avdmanager="$(command -v avdmanager)"; fi
+          image="system-images;android-30;google_apis;x86_64"
+          "$sdkmanager" "emulator" "platform-tools" "$image"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/upgrade-android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          unset ANDROID_SDK_HOME
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$avdmanager" create avd --force -n upgrade-ci -k "$image" --device pixel_2 --path "$ANDROID_AVD_HOME/upgrade-ci.avd"
+          test -s "$ANDROID_AVD_HOME/upgrade-ci.avd/config.ini"
+          test -s "$ANDROID_AVD_HOME/upgrade-ci.ini"
+          "${ANDROID_HOME}/emulator/emulator" -list-avds | grep -Fx upgrade-ci
+          adb="${ANDROID_HOME}/platform-tools/adb"
+          "${ANDROID_HOME}/emulator/emulator" -avd upgrade-ci -no-window -noaudio \
+            -no-boot-anim -gpu swiftshader_indirect -memory 2048 -cores 2 -no-snapshot \
+            > upgrade-emulator.log 2>&1 &
+          pid=$!
+          cleanup() {
+            "$adb" emu kill >/dev/null 2>&1 || true
+            kill "$pid" >/dev/null 2>&1 || true
+            wait "$pid" 2>/dev/null || true
+            tail -100 upgrade-emulator.log || true
+          }
+          trap cleanup EXIT
+          export ADB_FOR_TEST="$adb" EMULATOR_PID="$pid"
+          timeout 240s bash -e -c '
+            until [ "$("$ADB_FOR_TEST" get-state 2>/dev/null || true)" = device ]; do kill -0 "$EMULATOR_PID" || exit 10; sleep 2; done
+            until [ "$("$ADB_FOR_TEST" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do kill -0 "$EMULATOR_PID" || exit 10; sleep 2; done
+          '
+          "$adb" shell input keyevent 82 || true
+          "$adb" install "$old" | tee installation-beta1.txt
+          grep -Fx Success installation-beta1.txt
+          "$adb" shell dumpsys package "$PKG" | tr -d '\r' > before-upgrade.txt
+          grep -E 'versionCode=25\b' before-upgrade.txt
+          orig_time="$(sed -n 's/^ *firstInstallTime=//p' before-upgrade.txt | head -1)"
+          orig_uid="$(sed -n 's/^ *userId=//p' before-upgrade.txt | head -1)"
+          test -n "$orig_time"
+          test -n "$orig_uid"
+          "$adb" shell am start -W -n "$PKG/lying.fengfeng.foodrecords.MainActivity" | tee launch-beta1.txt
+          grep -F 'Status: ok' launch-beta1.txt
+          sleep 2
+          "$adb" shell pidof "$PKG"
+          "$adb" install -r "signed/$APK_FILE" | tee installation-beta2.txt
+          grep -Fx Success installation-beta2.txt
+          "$adb" shell dumpsys package "$PKG" | tr -d '\r' > after-upgrade.txt
+          grep -E 'versionCode=26\b' after-upgrade.txt
+          test "$(sed -n 's/^ *firstInstallTime=//p' after-upgrade.txt | head -1)" = "$orig_time"
+          test "$(sed -n 's/^ *userId=//p' after-upgrade.txt | head -1)" = "$orig_uid"
+          "$adb" shell am start -W -n "$PKG/lying.fengfeng.foodrecords.MainActivity" | tee launch-beta2.txt
+          grep -F 'Status: ok' launch-beta2.txt
+          sleep 3
+          "$adb" shell pidof "$PKG"
+          echo "Stable certificate upgrade/launch verified from v2.2.11-beta.1 to beta.2 without uninstall."
+      - name: Publish verified prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: 29e490efd649fb84f680b0340ec29cfd0009a721
+          APK_FILE: FoodRecords-2.2.11-beta.2.apk
+          TAG: v2.2.11-beta.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "Release already exists; stop."; exit 1; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then echo "Tag already exists; stop."; exit 1; fi
+          gh release create "$TAG" "signed/$APK_FILE" signed/SHA256SUMS LICENSE NOTICE --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "小冰箱 $TAG 测试版" --notes-file release-upload/notes.md --prerelease
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isPrerelease,isDraft,assets,url
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha | grep -Fx "$SOURCE_SHA"
