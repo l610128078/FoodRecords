@@ -19,6 +19,7 @@ jobs:
       - name: Protocol tests
         run: cd server && python catalog_source.py --check && python -m unittest -v test_sync_server test_catalog
       - name: Production runner installation
-        run: python -m pip install --require-hashes --only-binary=:all: -r server/requirements.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r server/requirements.txt
       - name: Production runner smoke
         run: cd server && python test_gunicorn.py
