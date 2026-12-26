@@ -11,6 +11,10 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.ImportExport
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
+import lying.fengfeng.foodrecords.sync.FamilySync
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.BottomAppBar
@@ -62,6 +66,13 @@ fun FoodRecordsTopBar(title: String) {
     val activity = LocalContext.current as MainActivity
     var currentDate by remember { mutableStateOf(getCurrentDate()) }
     var isDropdownMenuExpanded by remember { mutableStateOf(false) }
+    var confirmFamilyImport by remember { mutableStateOf(false) }
+    if (confirmFamilyImport) {
+        AlertDialog(onDismissRequest = { confirmFamilyImport = false }, title = { Text(stringResource(R.string.family_csv_title)) },
+            text = { Text(stringResource(R.string.family_csv_confirm)) },
+            confirmButton = { TextButton(onClick = { confirmFamilyImport = false; activity.launchInventoryImport() }) { Text(stringResource(R.string.family_continue)) } },
+            dismissButton = { TextButton(onClick = { confirmFamilyImport = false }) { Text(stringResource(R.string.family_cancel)) } })
+    }
 
 
     TopAppBar(
@@ -101,7 +112,8 @@ fun FoodRecordsTopBar(title: String) {
                             }
                         },
                         onClick = {
-                            activity.importLauncher.launch("")
+                            isDropdownMenuExpanded = false
+                            if (FamilySync.capture().family != null) confirmFamilyImport = true else activity.launchInventoryImport()
                         }
                     )
                     DropdownMenuItem(
@@ -113,7 +125,8 @@ fun FoodRecordsTopBar(title: String) {
                             }
                         },
                         onClick = {
-                            activity.exportLauncher.launch("")
+                            isDropdownMenuExpanded = false
+                            activity.launchInventoryExport()
                         }
                     )
                 }

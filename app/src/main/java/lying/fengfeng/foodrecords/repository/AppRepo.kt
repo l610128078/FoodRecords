@@ -11,6 +11,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import lying.fengfeng.foodrecords.sync.FamilySync
+import lying.fengfeng.foodrecords.sync.InventoryScope
+import java.io.File
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_FOOD_TYPE_INFO
 import lying.fengfeng.foodrecords.Constants.DB_NAME_SHELF_LIFE_INFO
@@ -30,6 +35,10 @@ object AppRepo {
 
     private lateinit var foodInfoDB: FoodInfoDatabase
     private lateinit var foodInfoDao: FoodInfoDao
+    private val inventoryVersion = MutableStateFlow(0L)
+    val inventoryChanges = inventoryVersion.asStateFlow()
+
+    @Synchronized fun notifyInventoryChanged() { inventoryVersion.value++ }
 
     private lateinit var typeInfoDB: FoodTypeInfoDatabase
     private lateinit var typeInfoDao: FoodTypeInfoDao
@@ -100,22 +109,53 @@ object AppRepo {
         checkVersionUpdateAndResetUITried()
     }
 
-    fun getPicturePath(uuid: String): String {
-        return app.filesDir.absolutePath + "/" + uuid
+    internal fun inventoryScope(): InventoryScope = FamilySync.capture()
+
+    fun getPicturePath(uuid: String): String = getPicturePath(uuid, inventoryScope())
+
+    internal fun getPicturePath(uuid: String, scope: InventoryScope): String {
+        return scope.family?.picturePath(uuid) ?: File(app.filesDir, uuid).absolutePath
     }
 
-    fun addFoodInfo(foodInfo: FoodInfo) {
-        CoroutineScope(Dispatchers.IO).launch {
-            foodInfoDao.insert(foodInfo)
+    internal fun getPersonalFoodInfo(): List<FoodInfo> = foodInfoDao.getAll()
+
+    // All callers use IO. Family writes commit record and durable queue together.
+    internal fun addFoodInfo(foodInfo: FoodInfo, scope: InventoryScope) {
+        FamilySync.access(scope) { family ->
+            if (family != null) family.put(foodInfo) else foodInfoDao.insert(foodInfo)
         }
+        notifyInventoryChanged()
+        FamilySync.inventoryChanged()
     }
 
-    fun getAllFoodInfo(): List<FoodInfo> {
-        return foodInfoDao.getAll()
+    fun getAllFoodInfo(): List<FoodInfo> = getAllFoodInfo(inventoryScope())
+    internal fun getAllFoodInfo(scope: InventoryScope): List<FoodInfo> =
+        FamilySync.access(scope) { family -> family?.list() ?: foodInfoDao.getAll() }
+
+    internal fun removeFoodInfo(foodInfo: FoodInfo, scope: InventoryScope) {
+        FamilySync.access(scope) { family ->
+            if (family != null) family.delete(foodInfo.uuid) else foodInfoDao.remove(foodInfo)
+            // Family pictures are retained while an offline deletion or conflict is unresolved.
+            if (family == null) File(getPicturePath(foodInfo.uuid, scope)).delete()
+        }
+        notifyInventoryChanged()
+        FamilySync.inventoryChanged()
     }
 
-    fun removeFoodInfo(foodInfo: FoodInfo) {
-        foodInfoDao.remove(foodInfo)
+    internal fun changeQuantity(foodInfo: FoodInfo, delta: Int, scope: InventoryScope) {
+        FamilySync.access(scope) { family ->
+            if (family != null) family.quantity(foodInfo.uuid, delta)
+            else foodInfoDao.getAll().firstOrNull { it.uuid == foodInfo.uuid }?.let { current ->
+                val amount = current.amount.toLong() + delta
+                if (amount in 1..Int.MAX_VALUE.toLong()) foodInfoDao.insert(current.copy(amount = amount.toInt()))
+                else if (amount == 0L) {
+                    foodInfoDao.remove(current)
+                    File(getPicturePath(current.uuid, scope)).delete()
+                }
+            }
+        }
+        notifyInventoryChanged()
+        FamilySync.inventoryChanged()
     }
 
     fun getAllTypeInfo(): List<FoodTypeInfo> {

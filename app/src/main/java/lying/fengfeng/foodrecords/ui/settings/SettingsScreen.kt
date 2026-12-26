@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.ui.settings.options.AboutAppOption
+import lying.fengfeng.foodrecords.ui.settings.options.FamilySyncOption
 import lying.fengfeng.foodrecords.ui.settings.options.DateFormatOption
 import lying.fengfeng.foodrecords.ui.settings.options.FoodTypeOption
 import lying.fengfeng.foodrecords.ui.settings.options.NotificationOption
@@ -148,6 +149,8 @@ fun SettingsScreen(
             titleFontSize = titleFontSize,
             titlePadding = titlePadding
         )
+
+        FamilySyncOption()
 
         // 关于应用
         AboutAppOption(

@@ -279,17 +279,8 @@ fun FoodInfoCard(
                                 onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    if (foodInfo.amount > 1) {
-                                        foodInfo.amount -= 1
-                                        appViewModel.updateFoodInfo(foodInfo)
-                                        launch(Dispatchers.Main) {
-                                            isAmountAnimating = true
-                                        }
-                                    } else {
-                                        deleteFood(appViewModel, foodInfo)
-                                    }
-                                }
+                                appViewModel.changeFoodQuantity(foodInfo, -1)
+                                isAmountAnimating = true
                             }
                             )
 
@@ -306,13 +297,8 @@ fun FoodInfoCard(
                                 onClick = {
                                 EffectUtil.playVibrationEffect(context)
                                 dropDownMenuExpanded = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    foodInfo.amount += 1
-                                    appViewModel.updateFoodInfo(foodInfo)
-                                    launch(Dispatchers.Main) {
-                                        isAmountAnimating = true
-                                    }
-                                }
+                                appViewModel.changeFoodQuantity(foodInfo, 1)
+                                isAmountAnimating = true
                             }
                             )
 
@@ -347,9 +333,7 @@ fun FoodInfoCard(
                                 onClick = {
                                     EffectUtil.playVibrationEffect(context)
                                     dropDownMenuExpanded = false
-                                    coroutineScope.launch(Dispatchers.IO) {
-                                        deleteFood(appViewModel, foodInfo)
-                                    }
+                                    deleteFood(appViewModel, foodInfo)
                                 }
                             )
                         }
@@ -436,11 +420,6 @@ fun FoodInfoCard(
 }
 
 fun deleteFood(appViewModel: FoodRecordsAppViewModel, foodInfo: FoodInfo) {
-    File(AppRepo.getPicturePath(foodInfo.uuid)).also {
-        if (it.exists()) {
-            it.delete()
-        }
-    }
     appViewModel.removeFoodInfo(foodInfo)
 }
 

@@ -9,6 +9,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import lying.fengfeng.foodrecords.sync.FamilySync
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -39,6 +47,17 @@ fun FoodRecordsApp() {
 
     val navController = rememberNavController()
     val context = LocalContext.current
+    val generation by FamilySync.scope.collectAsState()
+    val syncView by FamilySync.view.collectAsState()
+    val ready = appViewModel.renderedGeneration.value == generation
+    val mutationFailed = stringResource(R.string.family_write_failed)
+    LaunchedEffect(appViewModel.mutationError.value) {
+        if (appViewModel.mutationError.value) {
+            appViewModel.mutationError.value = false
+            // handled below once SnackbarHostState exists
+            android.widget.Toast.makeText(context, mutationFailed, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
 
     val screenParams by remember { mutableStateOf(ScreenParams()) }
     val snackBarHostState = remember { SnackbarHostState() }
@@ -55,28 +74,34 @@ fun FoodRecordsApp() {
     FoodRecordsTheme(
         themeOption = themeOption
     ) {
+        key(generation) {
         CompositionLocalProvider(LocalScreenParams provides screenParams, LocalActivityContext provides context) {
             Scaffold(
                 snackbarHost = {
                     SnackbarHost(hostState = snackBarHostState)
                 },
                 topBar = {
-                    FoodRecordsTopBar(context.getString(R.string.app_name))
+                    FoodRecordsTopBar(syncView.member?.familyName ?: context.getString(R.string.app_name))
                 },
                 bottomBar = {
                     FoodRecordsBottomBar(
                         navController = navController,
                         fabOnClick = {
-                            showDialog = true
+                            if (ready) showDialog = true
                             EffectUtil.playSoundEffect(context)
                             EffectUtil.playVibrationEffect(context)
                         },
                         searchFabOnClick = {
-                            showSearchDialog = true
+                            if (ready) showSearchDialog = true
                         }
                     )
                 }
             ) { paddingValues ->
+                if (!ready) {
+                    Box(Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.family_loading))
+                    }
+                } else {
                 FoodRecordsNavHost(
                     navController = navController,
                     snackBarHostState = snackBarHostState,
@@ -111,6 +136,9 @@ fun FoodRecordsApp() {
                 }
             }
         }
+    }
+}
+
     }
 }
 

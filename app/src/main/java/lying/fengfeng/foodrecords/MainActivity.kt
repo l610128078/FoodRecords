@@ -25,6 +25,10 @@ import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.ui.FoodRecordsApp
 import lying.fengfeng.foodrecords.ui.FoodRecordsAppViewModel
 import lying.fengfeng.foodrecords.utils.Base64Util
+import lying.fengfeng.foodrecords.sync.InventoryScope
+import lying.fengfeng.foodrecords.sync.FamilySync
+import lying.fengfeng.foodrecords.sync.validId
+import java.util.UUID
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -38,10 +42,22 @@ class MainActivity : ComponentActivity() {
     lateinit var exportLauncher: ActivityResultLauncher<String>
     lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var appViewModel: FoodRecordsAppViewModel
+    private var csvImportScope: InventoryScope? = null
+    private var csvExportScope: InventoryScope? = null
+
+    fun launchInventoryImport() {
+        csvImportScope = AppRepo.inventoryScope()
+        importLauncher.launch("")
+    }
+    fun launchInventoryExport() {
+        csvExportScope = AppRepo.inventoryScope()
+        exportLauncher.launch("")
+    }
 
     override fun onResume() {
         super.onResume()
         lying.fengfeng.foodrecords.notification.ReminderScheduler.catchUp(this)
+        FamilySync.request()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,14 +70,16 @@ class MainActivity : ComponentActivity() {
         }
 
         exportLauncher = registerForActivityResult(ExportActivityResultContract()) { contentUriStr ->
-            if (contentUriStr == "Empty") {
+            val inventory = csvExportScope
+            csvExportScope = null
+            if (contentUriStr == "Empty" || inventory == null || inventory.generation != FamilySync.scope.value) {
                 return@registerForActivityResult
             }
 
             lifecycleScope.launch {
                 val descriptor = contentResolver.openFileDescriptor(contentUriStr.toUri(), "w")
-                val foodInfoList = withContext(Dispatchers.IO) {
-                    AppRepo.getAllFoodInfo().map { foodInfo ->
+                val foodInfoList = try { withContext(Dispatchers.IO) {
+                    AppRepo.getAllFoodInfo(inventory).map { foodInfo ->
                         listOf(
                             foodInfo.uuid,
                             foodInfo.foodName,
@@ -71,9 +89,13 @@ class MainActivity : ComponentActivity() {
                             foodInfo.expirationDate,
                             foodInfo.tips,
                             foodInfo.amount,
-                            Base64Util.fileToBase64(AppRepo.getPicturePath(foodInfo.uuid))
+                            Base64Util.fileToBase64(AppRepo.getPicturePath(foodInfo.uuid, inventory))
                             )
                     }
+                } } catch (e: IllegalStateException) {
+                    descriptor?.close()
+                    Toast.makeText(this@MainActivity, R.string.family_csv_failed, Toast.LENGTH_LONG).show()
+                    return@launch
                 }
                 try {
                     val outputStream = FileOutputStream(descriptor?.fileDescriptor)
@@ -95,7 +117,9 @@ class MainActivity : ComponentActivity() {
         }
 
         importLauncher = registerForActivityResult(ImportActivityResultContract()) { contentUriStr ->
-            if (contentUriStr == "Empty") {
+            val inventory = csvImportScope
+            csvImportScope = null
+            if (contentUriStr == "Empty" || inventory == null || inventory.generation != FamilySync.scope.value) {
                 return@registerForActivityResult
             }
 
@@ -119,8 +143,11 @@ class MainActivity : ComponentActivity() {
 
                     withContext(Dispatchers.IO) {
                         for (line in lineList) {
+                            require(line.size >= 9 && validId(line[0]))
+                            // Cloud CSV import is a copy, never an overwrite of server records.
+                            val id = if (inventory.family != null) UUID.randomUUID().toString() else line[0]
                             FoodInfo(
-                                uuid = line[0],
+                                uuid = id,
                                 foodName = line[1],
                                 foodType = line[2],
                                 productionDate = line[3],
@@ -130,9 +157,9 @@ class MainActivity : ComponentActivity() {
                                 amount = line[7].toInt()
                             ).also {
                                 foodInfoList.add(it)
-                                appViewModel.addOrUpdateFoodInfo(it)
+                                AppRepo.addFoodInfo(it, inventory)
                             }
-                            Base64Util.base64ToFile(line[8], AppRepo.getPicturePath(line[0]))
+                            if (line[8].isNotBlank()) Base64Util.base64ToFile(line[8], AppRepo.getPicturePath(id, inventory))
                         }
                     }
 
@@ -141,7 +168,11 @@ class MainActivity : ComponentActivity() {
                 } catch (e: FileNotFoundException) {
                     e.printStackTrace()
                 } catch (e: IOException) {
-                    e.printStackTrace()
+                    Toast.makeText(this@MainActivity, R.string.family_csv_failed, Toast.LENGTH_LONG).show()
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(this@MainActivity, R.string.family_csv_failed, Toast.LENGTH_LONG).show()
+                } catch (e: IllegalStateException) {
+                    Toast.makeText(this@MainActivity, R.string.family_csv_failed, Toast.LENGTH_LONG).show()
                 } finally {
                     descriptor?.close()
                 }
