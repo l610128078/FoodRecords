@@ -1,0 +1,1859 @@
+{
+  "dataset_version": "2026-12-26.1",
+  "disclaimer": "本目录仅提供一般食材的储存和食用计划参考，不是检测结果、保质期或食用安全保证。包装上的保质期、开封后说明和储存要求优先。必须确认食材品种、生熟、开封状态、实际购买/制作/开封/冷冻时间和全程温度；时间从对应事件开始，不从扫码时重新计算。易腐食材应尽快冷藏（≤4℃）或冷冻（≤-18℃），常温放置超过2小时（环境超过32℃时1小时）或冷链情况不明，不要依赖日期估计继续食用。即使未到参考日也可能不安全；如有变质迹象或存放情况不明，应丢弃，不要通过品尝判断。冷冻时间只表示品质参考。中国监管提示生肉、鱼当天食用更稳妥，剩菜及时冷藏并最好24小时内食用。数值0表示当日尽快，1天表示不超过24小时；不是保证能安全存放到某个日期。",
+  "entries": [
+    {
+      "aliases": [
+        "苹果",
+        "红苹果",
+        "青苹果"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整无明显损伤，家庭持续冷藏、与易熟果蔬分开",
+      "evidence_url": "https://www.fda.gov/food/consumers/how-cut-food-waste-and-maintain-food-safety",
+      "id": "apple-whole-refrigerated",
+      "max_days": 42,
+      "min_days": 28,
+      "name": "苹果（完整）",
+      "notes": "FDA转述FoodKeeper苹果冷藏4–6周的品质参考，非安全期；不适用于已切开或已久放苹果，应每日检查实际状态并提前消费。",
+      "storage_method": "refrigerated",
+      "suggested_days": 28,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "苹果",
+        "红苹果",
+        "青苹果"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整无损伤、未切开",
+      "evidence_url": "https://www.fda.gov/food/consumers/how-cut-food-waste-and-maintain-food-safety",
+      "id": "apple-whole-room",
+      "max_days": 21,
+      "min_days": 21,
+      "name": "苹果（完整）",
+      "notes": "FDA转述FoodKeeper苹果储藏柜3周的品质参考，非安全期；实际家中湿热条件应缩短。",
+      "storage_method": "room_temperature",
+      "suggested_days": 21,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "培根",
+        "烟熏培根"
+      ],
+      "category": "肉类",
+      "conditions": "按标签允许、及时密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "bacon-frozen",
+      "max_days": 28,
+      "min_days": 28,
+      "name": "培根（需冷藏）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考1–1个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 28,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "培根",
+        "烟熏培根"
+      ],
+      "category": "肉类",
+      "conditions": "正规商购、标签要求冷藏的培根；密封保存",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "bacon-refrigerated",
+      "max_days": 7,
+      "min_days": 7,
+      "name": "培根（需冷藏）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。非自制腊肉或来源不明制品。",
+      "storage_method": "refrigerated",
+      "suggested_days": 7,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "牛肉",
+        "牛排",
+        "牛里脊",
+        "牛腱"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生整块肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "beef-cut-frozen",
+      "max_days": 336,
+      "min_days": 112,
+      "name": "鲜牛肉（整块或牛排）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考4–12个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 112,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "牛肉",
+        "牛排",
+        "牛里脊",
+        "牛腱"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "beef-cut-refrigerated",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "鲜牛肉（整块或牛排）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。不适用于绞肉、内脏。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鲜蓝莓"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整，单独放入洁净容器冷藏，避免潮湿、挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "blueberry-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "蓝莓",
+      "notes": "浆果类消费提示，购买后24小时内优先食用；已破损、霉变或不新鲜应处理并缩短时间。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "青菜",
+        "上海青",
+        "油菜",
+        "青梗菜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生叶菜，摘去损伤部分、吸去表面水分后包好冷藏，避免挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "bok-choy-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "小白菜",
+      "notes": "绿叶菜类消费提示，非单一品种实验结果；尽快食用，腐坏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "吐司",
+        "白面包"
+      ],
+      "category": "谷物",
+      "conditions": "新鲜熟制、无肉馅或奶油，密封冷藏；包装产品按标签",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "bread-refrigerated",
+      "max_days": 2,
+      "min_days": 2,
+      "name": "面包（普通无馅）",
+      "notes": "参考熟制主食消费提示；以制作/购买实际时间起算，超过2天宜在新鲜时分装冷冻。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "金枪鱼罐头",
+        "鱼罐头",
+        "沙丁鱼罐头"
+      ],
+      "category": "罐头食品",
+      "conditions": "正规商购原可常温保存的罐头；开罐后装洁净容器并冷藏",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "canned-seafood-open-refrigerated",
+      "max_days": 4,
+      "min_days": 3,
+      "name": "常温型海鲜罐头（已开封）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。不适用于原需冷藏或装罐方式不明的食品。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "红萝卜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开；表面干燥，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "carrot-room",
+      "max_days": 10,
+      "min_days": 10,
+      "name": "胡萝卜",
+      "notes": "来源为春节较低温条件下根茎类约10天的库存计划，不适用于高温季节、切开或受损食材；土豆变绿或发芽时不要食用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 10,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "鸡腿",
+        "鸡胸肉",
+        "鸡翅",
+        "鸡块"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜鸡肉切块、分装密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "chicken-piece-frozen",
+      "max_days": 252,
+      "min_days": 252,
+      "name": "生鸡肉（切块）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考9–9个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 252,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "鸡腿",
+        "鸡胸肉",
+        "鸡翅",
+        "鸡块",
+        "鸡肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；鸡肉切块",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "chicken-piece-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生鸡肉（切块）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "整鸡",
+        "鸡肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜整鸡，分装密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "chicken-whole-frozen",
+      "max_days": 336,
+      "min_days": 336,
+      "name": "生鸡（整只）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考12–12个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 336,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "整鸡",
+        "生鸡",
+        "鸡肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；整只鸡",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "chicken-whole-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生鸡（整只）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "熟牛肉",
+        "剩牛肉",
+        "炖牛肉"
+      ],
+      "category": "肉类",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202602/t20260218_4525227.html",
+      "id": "cooked-beef-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "熟牛肉（剩菜）",
+      "notes": "以制作时间起算；参考24小时内，食用前充分加热；已在室温久放或疑似变质不要食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "熟鸡肉",
+        "剩鸡肉",
+        "烤鸡"
+      ],
+      "category": "肉类",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202602/t20260218_4525227.html",
+      "id": "cooked-chicken-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "熟鸡肉（剩菜）",
+      "notes": "以制作时间起算；参考24小时内，食用前充分加热；已在室温久放或疑似变质不要食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "熟菠菜",
+        "炒青菜",
+        "炒菠菜"
+      ],
+      "category": "果蔬",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://wjw.hubei.gov.cn/bmdt/jkhb/spyy/202201/t20220127_3983439.shtml",
+      "id": "cooked-leaf-refrigerated",
+      "max_days": 0,
+      "min_days": 0,
+      "name": "炒熟绿叶菜（剩余，宜当餐）",
+      "notes": "尽量当餐吃完，不建议保存过夜；无法及时妥善冷藏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 0,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "熟面条",
+        "剩面条",
+        "煮面"
+      ],
+      "category": "谷物",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202602/t20260218_4525227.html",
+      "id": "cooked-noodles-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "煮熟面条（剩余）",
+      "notes": "以制作时间起算；参考24小时内，食用前充分加热；已在室温久放或疑似变质不要食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "红烧肉",
+        "熟猪肉",
+        "剩猪肉"
+      ],
+      "category": "肉类",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202602/t20260218_4525227.html",
+      "id": "cooked-pork-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "熟猪肉（剩菜）",
+      "notes": "以制作时间起算；参考24小时内，食用前充分加热；已在室温久放或疑似变质不要食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "剩米饭",
+        "剩饭",
+        "米饭",
+        "熟饭",
+        "炒饭"
+      ],
+      "category": "谷物",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202602/t20260218_4525227.html",
+      "id": "cooked-rice-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "熟米饭（剩饭）",
+      "notes": "以制作时间起算；参考24小时内，食用前充分加热；已在室温久放或疑似变质不要食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "熟虾",
+        "熟鱼",
+        "熟海鲜"
+      ],
+      "category": "海鲜",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://wjw.hubei.gov.cn/bmdt/jkhb/spyy/202201/t20220127_3983439.shtml",
+      "id": "cooked-seafood-refrigerated",
+      "max_days": 0,
+      "min_days": 0,
+      "name": "已煮熟海鲜（剩余，宜当餐）",
+      "notes": "宜当餐吃完，而不是存到当日下午；不能保证冷藏后继续食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 0,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "小龙虾",
+        "淡水小龙虾"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "crayfish-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "鲜小龙虾（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鲜奶油蛋糕",
+        "生日蛋糕"
+      ],
+      "category": "谷物",
+      "conditions": "正规购买并全程冷藏，包装说明优先",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "cream-cake-refrigerated",
+      "max_days": 0,
+      "min_days": 0,
+      "name": "奶油蛋糕（宜当天）",
+      "notes": "当天尽快食用；不是保证能放到当天晚上，室温久置、日期不明或冷链中断不适用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 0,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "青瓜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "cucumber-room",
+      "max_days": 5,
+      "min_days": 5,
+      "name": "黄瓜",
+      "notes": "来源为春节较低温条件下果类蔬菜可储备约5天量的计划建议，非保质期；成熟度、夏季高温或切开后不适用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 5,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "午餐肉片",
+        "熟肉片",
+        "熟火腿片"
+      ],
+      "category": "肉类",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏；熟食店切片或打开包装的冷藏熟肉",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "deli-open-refrigerated",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "熟切片午餐肉（已开封）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。罐头、干腊肉不适用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "黑木耳",
+        "干木耳"
+      ],
+      "category": "果蔬",
+      "conditions": "正规干制、未泡发、完全干燥防潮密封",
+      "evidence_url": "https://www.zhifu.gov.cn/art/2022/11/10/art_15564_2930236.html",
+      "id": "dry-fungus-room",
+      "max_days": 168,
+      "min_days": 84,
+      "name": "干木耳（未泡发）",
+      "notes": "干菌类3–6个月品质建议，按每月28天保守换算；不是泡发后的保存期，泡发后需尽快加工食用；潮湿、霉变应丢弃。",
+      "storage_method": "room_temperature",
+      "suggested_days": 84,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "干香菇",
+        "干蘑菇",
+        "干菌菇"
+      ],
+      "category": "果蔬",
+      "conditions": "正规干制、未泡发、完全干燥防潮密封",
+      "evidence_url": "https://www.zhifu.gov.cn/art/2022/11/10/art_15564_2930236.html",
+      "id": "dry-mushroom-room",
+      "max_days": 168,
+      "min_days": 84,
+      "name": "干香菇/干食用菌",
+      "notes": "干菌类3–6个月品质建议，按每月28天保守换算；不是泡发后的保存期，泡发后需尽快加工食用；潮湿、霉变应丢弃。",
+      "storage_method": "room_temperature",
+      "suggested_days": 84,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "煮鸡蛋",
+        "熟鸡蛋",
+        "水煮蛋"
+      ],
+      "category": "蛋类",
+      "conditions": "新鲜鸡蛋煮熟后尽快密封冷藏，食用前确认储存情况",
+      "evidence_url": "https://www.shanghai.gov.cn/nw17239/20250207/84ab66f27d9d4a1aa4926ba824ab115c.html",
+      "id": "egg-cooked-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "熟鸡蛋（煮熟后冷藏）",
+      "notes": "按上海市场监管消费科普的熟蛋3天内建议；从烹饪时间起算，不适用于溏心蛋、反复加热或室温久放。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "蛋清",
+        "蛋黄",
+        "生蛋液"
+      ],
+      "category": "蛋类",
+      "conditions": "新鲜鸡蛋刚打入洁净密封容器，立即冷藏",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "egg-cracked-refrigerated",
+      "max_days": 4,
+      "min_days": 2,
+      "name": "生蛋液（自打蛋）",
+      "notes": "从打蛋起算，不得生食，不适用于长期常温、来源不明或污染蛋液。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鸡蛋",
+        "生鸡蛋",
+        "鲜鸡蛋"
+      ],
+      "category": "蛋类",
+      "conditions": "正规购买、清洁完整的鲜生鸡蛋，已知新鲜日期并持续冷藏",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "egg-shell-refrigerated",
+      "max_days": 35,
+      "min_days": 21,
+      "name": "鲜生鸡蛋（完整带壳）",
+      "notes": "来源为美国冷藏完整带壳鸡蛋3–5周；不是从扫描起算，供应链及清洗习惯因地区而异，应按实际日期及标签缩短；破裂、污染或日期不明不适用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 21,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "液态蛋替代品",
+        "液态巴氏蛋"
+      ],
+      "category": "蛋类",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏；标签表明液态巴氏杀菌产品",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "egg-substitute-open-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "巴氏杀菌液态蛋替代品（已开封）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "紫茄子"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生蔬菜，透气包装，未切开",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "eggplant-room",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "茄子",
+      "notes": "参考家庭阴凉处存放；天气炎热、潮湿或已切开不能按此范围。",
+      "storage_method": "room_temperature",
+      "suggested_days": 3,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "三文鱼",
+        "鲑鱼",
+        "金枪鱼",
+        "鲭鱼",
+        "鲶鱼"
+      ],
+      "category": "海鲜",
+      "conditions": "新鲜生鱼、非即食，及时分装密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "fatty-fish-frozen",
+      "max_days": 84,
+      "min_days": 56,
+      "name": "新鲜脂肪较多的鱼（生）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考2–3个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 56,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "三文鱼",
+        "鲑鱼",
+        "金枪鱼",
+        "鲭鱼",
+        "鲶鱼"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "fatty-fish-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "新鲜脂肪较多的鱼（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "烧饼",
+        "饼"
+      ],
+      "category": "谷物",
+      "conditions": "新鲜熟制、无肉馅或奶油，密封冷藏；包装产品按标签",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "flatbread-refrigerated",
+      "max_days": 2,
+      "min_days": 2,
+      "name": "烧饼（熟制无馅）",
+      "notes": "参考熟制主食消费提示；以制作/购买实际时间起算，超过2天宜在新鲜时分装冷冻。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "面粉",
+        "小麦粉",
+        "白面"
+      ],
+      "category": "谷物",
+      "conditions": "正规购买、干燥密封，避免高温潮湿",
+      "evidence_url": "https://www.qingdao.gov.cn/ywdt/gggs/202010/t20201012_288217.shtml",
+      "id": "flour-dry-room",
+      "max_days": 84,
+      "min_days": 84,
+      "name": "干面粉（小麦粉）",
+      "notes": "青岛粮食部门一般不超过3个月的家庭购买/库存建议；按每月28天保守换算。仅作为购买量/库存检查的计划提醒，不是干粮保质期；标签优先，受潮发霉、虫蛀或异味勿食。",
+      "storage_method": "room_temperature",
+      "suggested_days": 84,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "湿米粉",
+        "鲜米线"
+      ],
+      "category": "谷物",
+      "conditions": "正规商购鲜湿米线，未煮、密封持续冷藏，不含发酵米面制品",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202004/t20200401_11868616.html",
+      "id": "fresh-wet-rice-noodle-refrigerated",
+      "max_days": 3,
+      "min_days": 2,
+      "name": "鲜湿米线（未煮）",
+      "notes": "参考鲜湿米线冷藏2–3天；品牌标签若更短应以标签为准，来源或日期不明不应用于判断安全。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "提子",
+        "鲜葡萄"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整，单独放入洁净容器冷藏，避免潮湿、挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "grape-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "葡萄",
+      "notes": "浆果类消费提示，购买后24小时内优先食用；已破损、霉变或不新鲜应处理并缩短时间。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "四季豆",
+        "芸豆",
+        "豇豆",
+        "长豆角"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生蔬菜，透气包装，未切开",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "green-bean-room",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "鲜豆角",
+      "notes": "参考家庭阴凉处存放；天气炎热、潮湿或已切开不能按此范围。",
+      "storage_method": "room_temperature",
+      "suggested_days": 3,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "牛肉馅",
+        "绞牛肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生绞肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-beef-frozen",
+      "max_days": 112,
+      "min_days": 84,
+      "name": "生牛肉馅",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–4个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "牛肉馅",
+        "绞牛肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；绞肉",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-beef-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生牛肉馅",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鸡肉馅",
+        "绞鸡肉",
+        "禽肉馅"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生绞肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-chicken-frozen",
+      "max_days": 112,
+      "min_days": 84,
+      "name": "生禽肉馅",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–4个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "鸡肉馅",
+        "绞鸡肉",
+        "禽肉馅"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；绞肉",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-chicken-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生禽肉馅",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "羊肉馅",
+        "绞羊肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生绞肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-lamb-frozen",
+      "max_days": 112,
+      "min_days": 84,
+      "name": "生羊肉馅",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–4个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "羊肉馅",
+        "绞羊肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；绞肉",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-lamb-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生羊肉馅",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "肉馅",
+        "绞肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生绞肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-meat-frozen",
+      "max_days": 112,
+      "min_days": 84,
+      "name": "生混合肉馅（未确定品种）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–4个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "肉馅",
+        "绞肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；绞肉",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-meat-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生混合肉馅（未确定品种）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "猪肉馅",
+        "绞猪肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生绞肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-pork-frozen",
+      "max_days": 112,
+      "min_days": 84,
+      "name": "生猪肉馅",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–4个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "猪肉馅",
+        "绞猪肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；绞肉",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ground-pork-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生猪肉馅",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "火腿罐头",
+        "开封火腿罐头"
+      ],
+      "category": "罐头食品",
+      "conditions": "正规商购原可常温保存的罐头；开罐后装洁净容器冷藏",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ham-canned-open-refrigerated",
+      "max_days": 4,
+      "min_days": 3,
+      "name": "常温型火腿罐头（已开封）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "生火腿肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；非腌制鲜火腿",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "ham-raw-refrigerated",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "新鲜火腿肉（未腌制生肉）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "切达奶酪",
+        "帕玛森奶酪",
+        "瑞士硬奶酪"
+      ],
+      "category": "乳制品",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏；明确为硬质奶酪",
+      "evidence_url": "https://ask.fsis.usda.gov/article/How-long-can-you-keep-dairy-products-like-yogurt-milk-and-cheese-in-the-refrigerator",
+      "id": "hard-cheese-open-refrigerated",
+      "max_days": 28,
+      "min_days": 21,
+      "name": "硬质奶酪（已开封）",
+      "notes": "USDA硬质奶酪开封后3–4周参考；不是软奶酪、奶油奶酪或散装来源不明乳制品。参考从首次开封起算，不得超过制造商标注的期限和储存要求。",
+      "storage_method": "refrigerated",
+      "suggested_days": 21,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "热狗肠",
+        "热狗",
+        "即食热狗肠"
+      ],
+      "category": "肉类",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏；正规商购已熟制热狗肠",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "hotdog-open-refrigerated",
+      "max_days": 7,
+      "min_days": 7,
+      "name": "热狗肠（已开封）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。",
+      "storage_method": "refrigerated",
+      "suggested_days": 7,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "果汁",
+        "包装果汁",
+        "橙汁饮料"
+      ],
+      "category": "饮料",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏；正规商购果汁饮料，非现榨无标签",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "juice-open-refrigerated",
+      "max_days": 2,
+      "min_days": 2,
+      "name": "果汁饮料（已开封）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。监管储藏提示开封后2天内，具体饮料产品标签优先。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "羊肉",
+        "羊排",
+        "羊腿肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生整块肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "lamb-cut-frozen",
+      "max_days": 336,
+      "min_days": 112,
+      "name": "鲜羊肉（整块或羊排）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考4–12个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 112,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "羊肉",
+        "羊排",
+        "羊腿肉"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "lamb-cut-refrigerated",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "鲜羊肉（整块或羊排）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。不适用于绞肉、内脏。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "叶菜",
+        "绿叶菜",
+        "叶类蔬菜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生叶菜，摘去损伤部分、吸去表面水分后包好冷藏，避免挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "leaf-general-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "其他绿叶菜",
+      "notes": "绿叶菜类消费提示，非单一品种实验结果；尽快食用，腐坏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鳕鱼",
+        "比目鱼",
+        "鲽鱼"
+      ],
+      "category": "海鲜",
+      "conditions": "新鲜生鱼、非即食，及时分装密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "lean-fish-frozen",
+      "max_days": 224,
+      "min_days": 168,
+      "name": "新鲜瘦鱼（生）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考6–8个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 168,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "鳕鱼",
+        "比目鱼",
+        "鲽鱼",
+        "鲽"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "lean-fish-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "新鲜瘦鱼（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "叶生菜",
+        "奶油生菜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生叶菜，摘去损伤部分、吸去表面水分后包好冷藏，避免挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "lettuce-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "生菜",
+      "notes": "绿叶菜类消费提示，非单一品种实验结果；尽快食用，腐坏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "藕"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开；表面干燥，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "lotus-root-room",
+      "max_days": 10,
+      "min_days": 10,
+      "name": "莲藕",
+      "notes": "来源为春节较低温条件下根茎类约10天的库存计划，不适用于高温季节、切开或受损食材；土豆变绿或发芽时不要食用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 10,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "牛奶",
+        "鲜奶",
+        "鲜牛奶",
+        "低温奶",
+        "纯牛奶"
+      ],
+      "category": "乳制品",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏",
+      "evidence_url": "https://www.tinghu.gov.cn/art/2022/7/18/art_31891_3880800.html",
+      "id": "milk-open-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "牛奶（已开封）",
+      "notes": "从开封时起24小时内尽快饮用；包装说明如更短，应选更短；不能用于未杀菌原奶、无日期或冷链不明产品。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "白菜",
+        "娃娃菜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生叶菜，摘去损伤部分、吸去表面水分后包好冷藏，避免挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "napa-cabbage-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "大白菜",
+      "notes": "绿叶菜类消费提示，非单一品种实验结果；尽快食用，腐坏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "猪肝",
+        "牛肝",
+        "鸡胗",
+        "鸡肝",
+        "猪腰",
+        "牛心"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生内脏，分份密封冷冻",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "offal-frozen",
+      "max_days": 112,
+      "min_days": 84,
+      "name": "生畜禽内脏",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–4个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "猪肝",
+        "牛肝",
+        "鸡胗",
+        "鸡肝",
+        "猪腰",
+        "牛心"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；新鲜未经加工内脏",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "offal-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生畜禽内脏",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "橄榄油"
+      ],
+      "category": "调味品",
+      "conditions": "正规商购油、已开封，使用后立即密封避光",
+      "evidence_url": "https://www.hami.gov.cn/hami/c120182/202512/6654ab6e89134f23bb6fc5e91061e39f.shtml",
+      "id": "olive-oil-open-room",
+      "max_days": 84,
+      "min_days": 56,
+      "name": "橄榄油（已开封）",
+      "notes": "开封后参考用完时间，按开封日计算；标签优先。密封避光远离灶台，出现异味或变质勿食。参考市监消费提示2–3个月内用完，按每月28天保守换算。",
+      "storage_method": "room_temperature",
+      "suggested_days": 56,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "花生油"
+      ],
+      "category": "调味品",
+      "conditions": "正规商购油、已开封，使用后立即密封避光",
+      "evidence_url": "https://www.samr.gov.cn/spcjs/yjjl/art/2021/art_a1e831ea796445ab9cae43c48bdfa31b.html",
+      "id": "peanut-oil-open-room",
+      "max_days": 84,
+      "min_days": 84,
+      "name": "花生油（已开封）",
+      "notes": "开封后参考用完时间，按开封日计算；标签优先。密封避光远离灶台，出现异味或变质勿食。采用市监总局普通食用植物油3个月内建议，按每月28天保守换算。",
+      "storage_method": "room_temperature",
+      "suggested_days": 84,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "甜椒",
+        "辣椒",
+        "彩椒"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生蔬菜，透气包装，未切开",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "pepper-room",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "青椒",
+      "notes": "参考家庭阴凉处存放；天气炎热、潮湿或已切开不能按此范围。",
+      "storage_method": "room_temperature",
+      "suggested_days": 3,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "明太鱼",
+        "狭鳕"
+      ],
+      "category": "海鲜",
+      "conditions": "新鲜生鱼、非即食，及时分装密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "pollock-fish-frozen",
+      "max_days": 224,
+      "min_days": 112,
+      "name": "新鲜明太鱼（生）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考4–8个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 112,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "明太鱼",
+        "狭鳕"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "pollock-fish-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "新鲜明太鱼（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "新鲜石榴"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整无明显损伤，未剥籽，持续冷藏",
+      "evidence_url": "https://www.fda.gov/food/consumers/how-cut-food-waste-and-maintain-food-safety",
+      "id": "pomegranate-whole-refrigerated",
+      "max_days": 84,
+      "min_days": 28,
+      "name": "石榴（完整）",
+      "notes": "FDA转述FoodKeeper冷藏1–3个月品质参考；按每月28天保守换算，实际不新鲜或已剥开不适用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 28,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "新鲜石榴"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整无明显损伤、未剥籽",
+      "evidence_url": "https://www.fda.gov/food/consumers/how-cut-food-waste-and-maintain-food-safety",
+      "id": "pomegranate-whole-room",
+      "max_days": 5,
+      "min_days": 2,
+      "name": "石榴（完整）",
+      "notes": "FDA转述FoodKeeper储藏柜2–5天品质参考，非安全期。",
+      "storage_method": "room_temperature",
+      "suggested_days": 2,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "猪肉",
+        "五花肉",
+        "猪里脊",
+        "排骨"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生整块肉，分份密封后及时冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "pork-cut-frozen",
+      "max_days": 336,
+      "min_days": 112,
+      "name": "鲜猪肉（整块或猪排）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考4–12个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 112,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "猪肉",
+        "五花肉",
+        "猪里脊",
+        "排骨"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "pork-cut-refrigerated",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "鲜猪肉（整块或猪排）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。不适用于绞肉、内脏。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "马铃薯",
+        "洋芋"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开；表面干燥，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "potato-room",
+      "max_days": 10,
+      "min_days": 10,
+      "name": "土豆",
+      "notes": "来源为春节较低温条件下根茎类约10天的库存计划，不适用于高温季节、切开或受损食材；土豆变绿或发芽时不要食用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 10,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "白萝卜",
+        "红皮萝卜",
+        "青萝卜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生蔬菜，透气包装，未切开",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "radish-room",
+      "max_days": 5,
+      "min_days": 3,
+      "name": "萝卜",
+      "notes": "参考家庭阴凉处存放；天气炎热、潮湿或已切开不能按此范围。",
+      "storage_method": "room_temperature",
+      "suggested_days": 3,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "菜籽油",
+        "菜油"
+      ],
+      "category": "调味品",
+      "conditions": "正规商购油、已开封，使用后立即密封避光",
+      "evidence_url": "https://www.hami.gov.cn/hami/c120182/202512/6654ab6e89134f23bb6fc5e91061e39f.shtml",
+      "id": "rapeseed-oil-open-room",
+      "max_days": 84,
+      "min_days": 56,
+      "name": "菜籽油（已开封）",
+      "notes": "开封后参考用完时间，按开封日计算；标签优先。密封避光远离灶台，出现异味或变质勿食。参考市监消费提示2–3个月内用完，按每月28天保守换算。",
+      "storage_method": "room_temperature",
+      "suggested_days": 56,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "鱼",
+        "鱼肉",
+        "鲜鱼",
+        "生鱼"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "raw-fish-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "新鲜生鱼（品种未确认）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "生肉肠",
+        "生香肠"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生香肠，分装密封冷冻",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "raw-sausage-frozen",
+      "max_days": 56,
+      "min_days": 28,
+      "name": "生香肠（需煮熟）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考1–2个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 28,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "生肉肠",
+        "生香肠"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开；新鲜生香肠",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "raw-sausage-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生香肠（需煮熟）",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "大米",
+        "生米",
+        "白米",
+        "籼米",
+        "粳米"
+      ],
+      "category": "谷物",
+      "conditions": "正规购买的干燥普通白米，洁净容器防潮密封",
+      "evidence_url": "https://nyncw.sh.gov.cn/ncpaqbwbd/20240716/73e77e4be1f449ce851fc4798a828b1f.html",
+      "id": "rice-dry-room",
+      "max_days": 56,
+      "min_days": 28,
+      "name": "干大米（生米）",
+      "notes": "上海农业农村委建议一次购买1–2个月用量；按每月28天保守换算。仅作为购买量/库存检查的计划提醒，不是干粮保质期；标签优先，受潮发霉、虫蛀或异味勿食。",
+      "storage_method": "room_temperature",
+      "suggested_days": 28,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "熟香肠",
+        "熟肉肠"
+      ],
+      "category": "肉类",
+      "conditions": "正规商购全熟冷藏型，密封冷藏；标签优先",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "sausage-cooked-refrigerated",
+      "max_days": 7,
+      "min_days": 7,
+      "name": "全熟香肠（需冷藏）",
+      "notes": "参考从首次开封起算，不得超过制造商标注的期限和储存要求。",
+      "storage_method": "refrigerated",
+      "suggested_days": 7,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "扇贝肉",
+        "带子肉"
+      ],
+      "category": "海鲜",
+      "conditions": "新鲜生扇贝肉，及时分装密封冷冻",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "scallop-frozen",
+      "max_days": 168,
+      "min_days": 84,
+      "name": "鲜扇贝肉（生）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–6个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "扇贝肉",
+        "带子肉"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "scallop-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "鲜扇贝肉（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "虾",
+        "基围虾",
+        "对虾"
+      ],
+      "category": "海鲜",
+      "conditions": "新鲜生虾，及时分装密封冷冻",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "shrimp-frozen",
+      "max_days": 168,
+      "min_days": 84,
+      "name": "鲜虾（生）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–6个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "虾",
+        "基围虾",
+        "对虾",
+        "青虾"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "shrimp-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "鲜虾（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "软糕点",
+        "蛋糕坯"
+      ],
+      "category": "谷物",
+      "conditions": "新鲜正规熟制、不含易腐奶油，密封冷藏",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "soft-cake-refrigerated",
+      "max_days": 2,
+      "min_days": 2,
+      "name": "柔软糕点（无奶油）",
+      "notes": "参考熟制糕点2天内，含鲜奶油或其他易腐馅料不适用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "汤",
+        "肉汤",
+        "骨汤",
+        "剩汤",
+        "炖菜"
+      ],
+      "category": "其他",
+      "conditions": "当餐未吃完、卫生分装，制作后2小时内降温冷藏",
+      "evidence_url": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202602/t20260218_4525227.html",
+      "id": "soup-leftover-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "熟汤/炖菜（剩余）",
+      "notes": "以制作时间起算；参考24小时内，食用前充分加热；已在室温久放或疑似变质不要食用。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "大豆油",
+        "豆油"
+      ],
+      "category": "调味品",
+      "conditions": "正规商购油、已开封，使用后立即密封避光",
+      "evidence_url": "https://www.hami.gov.cn/hami/c120182/202512/6654ab6e89134f23bb6fc5e91061e39f.shtml",
+      "id": "soybean-oil-open-room",
+      "max_days": 56,
+      "min_days": 28,
+      "name": "大豆油（已开封）",
+      "notes": "开封后参考用完时间，按开封日计算；标签优先。密封避光远离灶台，出现异味或变质勿食。参考市监消费提示1–2个月内用完，按每月28天保守换算。",
+      "storage_method": "room_temperature",
+      "suggested_days": 28,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "鲜菠菜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生叶菜，摘去损伤部分、吸去表面水分后包好冷藏，避免挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "spinach-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "菠菜",
+      "notes": "绿叶菜类消费提示，非单一品种实验结果；尽快食用，腐坏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鱿鱼"
+      ],
+      "category": "海鲜",
+      "conditions": "新鲜生鱿鱼，及时分装密封冷冻",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "squid-frozen",
+      "max_days": 168,
+      "min_days": 84,
+      "name": "鲜鱿鱼（生）",
+      "notes": "仅品质参考，不保证食用安全。来源品质参考3–6个月；以每月28天保守换算。以冷冻开始时间起算，必须持续保持冷冻；解冻后重新确认食材状态与冷藏时间。",
+      "storage_method": "frozen",
+      "suggested_days": 84,
+      "temperature": "≤-18℃（持续冷冻）"
+    },
+    {
+      "aliases": [
+        "鱿鱼",
+        "鲜鱿鱼"
+      ],
+      "category": "海鲜",
+      "conditions": "正规购买的新鲜生水产，立即密封冷藏；非活体水产、非即食生食",
+      "evidence_url": "https://www.fda.gov/media/101389/download#page=4",
+      "id": "squid-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "鲜鱿鱼（生）",
+      "notes": "参考仅适用于新鲜、全程冷藏的生水产；当天烹调更稳妥。不用于生食、来源不明或已解冻久放的水产。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "白馒头",
+        "馍"
+      ],
+      "category": "谷物",
+      "conditions": "新鲜熟制、无肉馅或奶油，密封冷藏；包装产品按标签",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "steamed-bun-refrigerated",
+      "max_days": 2,
+      "min_days": 2,
+      "name": "馒头（熟制无馅）",
+      "notes": "参考熟制主食消费提示；以制作/购买实际时间起算，超过2天宜在新鲜时分装冷冻。",
+      "storage_method": "refrigerated",
+      "suggested_days": 2,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "鲜草莓"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整，单独放入洁净容器冷藏，避免潮湿、挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "strawberry-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "草莓",
+      "notes": "浆果类消费提示，购买后24小时内优先食用；已破损、霉变或不新鲜应处理并缩短时间。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "葵花籽油",
+        "葵花油"
+      ],
+      "category": "调味品",
+      "conditions": "正规商购油、已开封，使用后立即密封避光",
+      "evidence_url": "https://www.hami.gov.cn/hami/c120182/202512/6654ab6e89134f23bb6fc5e91061e39f.shtml",
+      "id": "sunflower-oil-open-room",
+      "max_days": 56,
+      "min_days": 28,
+      "name": "葵花籽油（已开封）",
+      "notes": "开封后参考用完时间，按开封日计算；标签优先。密封避光远离灶台，出现异味或变质勿食。参考市监消费提示1–2个月内用完，按每月28天保守换算。",
+      "storage_method": "room_temperature",
+      "suggested_days": 28,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "芋艿"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开；表面干燥，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "taro-room",
+      "max_days": 10,
+      "min_days": 10,
+      "name": "芋头",
+      "notes": "来源为春节较低温条件下根茎类约10天的库存计划，不适用于高温季节、切开或受损食材；土豆变绿或发芽时不要食用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 10,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "豆腐",
+        "嫩豆腐",
+        "老豆腐",
+        "鲜豆腐",
+        "北豆腐",
+        "南豆腐"
+      ],
+      "category": "豆制品",
+      "conditions": "正规商购新鲜豆腐、非包装产品，买回后尽快冷藏",
+      "evidence_url": "https://www.gov.cn/xinwen/2018-07/17/5307018/files/b57a25c52e0d47e9ab7dd06f4e3d74c6.pdf#page=47",
+      "id": "tofu-fresh-refrigerated",
+      "max_days": 0,
+      "min_days": 0,
+      "name": "新鲜豆腐（散装，宜当天）",
+      "notes": "监管消费提示：如非当天吃，立即冷藏并尽快食用。本目录取当天提醒，不代表一定可存到当天晚上。包装豆腐以标签为准。",
+      "storage_method": "refrigerated",
+      "suggested_days": 0,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "西红柿"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "tomato-room",
+      "max_days": 5,
+      "min_days": 5,
+      "name": "番茄",
+      "notes": "来源为春节较低温条件下果类蔬菜可储备约5天量的计划建议，非保质期；成熟度、夏季高温或切开后不适用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 5,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "火鸡肉",
+        "火鸡腿"
+      ],
+      "category": "肉类",
+      "conditions": "新鲜生食；购买后立即密封冷藏，生熟分开",
+      "evidence_url": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+      "id": "turkey-refrigerated",
+      "max_days": 2,
+      "min_days": 1,
+      "name": "生火鸡",
+      "notes": "参考从新鲜购买时起；中国监管建议生肉、鱼当天食用，不当日食用宜分装冷冻，实际冷链或新鲜度不明时不要延后。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "食用油",
+        "植物油",
+        "调和油"
+      ],
+      "category": "调味品",
+      "conditions": "正规商购符合标签的食用油，已开封、密封避光，非散装来源不明",
+      "evidence_url": "https://www.samr.gov.cn/spcjs/yjjl/art/2021/art_a1e831ea796445ab9cae43c48bdfa31b.html",
+      "id": "vegetable-oil-open-room",
+      "max_days": 84,
+      "min_days": 84,
+      "name": "食用植物油（已开封）",
+      "notes": "开封后参考用完时间，按开封日计算；标签优先。密封避光远离灶台，出现异味或变质勿食。市监总局建议3个月内用完，按每月28天保守换算。",
+      "storage_method": "room_temperature",
+      "suggested_days": 84,
+      "temperature": "阴凉、避光、干燥、通风处"
+    },
+    {
+      "aliases": [
+        "通菜"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整生叶菜，摘去损伤部分、吸去表面水分后包好冷藏，避免挤压",
+      "evidence_url": "https://amr.hunan.gov.cn/amr/ztx/cjxxx/202301/t20230112_29181112.html",
+      "id": "water-spinach-refrigerated",
+      "max_days": 3,
+      "min_days": 3,
+      "name": "空心菜",
+      "notes": "绿叶菜类消费提示，非单一品种实验结果；尽快食用，腐坏时丢弃。",
+      "storage_method": "refrigerated",
+      "suggested_days": 3,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "切西瓜",
+        "半个西瓜"
+      ],
+      "category": "果蔬",
+      "conditions": "用洁净刀具切开、洁净容器密封后立即冷藏",
+      "evidence_url": "https://wjw.hubei.gov.cn/bmdt/jkhb/spyy/202112/t20211230_3938347.shtml",
+      "id": "watermelon-cut-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "西瓜（已切开）",
+      "notes": "从切开起算，24小时内尽快吃；避免交叉污染，有变质迹象勿食。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    },
+    {
+      "aliases": [
+        "淮山"
+      ],
+      "category": "果蔬",
+      "conditions": "新鲜完整未切开；表面干燥，冬季家庭阴凉处储存",
+      "evidence_url": "https://nyncw.sh.gov.cn/tpxw/20240208/6b8742f61f7746bb9fe55fdafb234be7.html",
+      "id": "yam-room",
+      "max_days": 10,
+      "min_days": 10,
+      "name": "山药",
+      "notes": "来源为春节较低温条件下根茎类约10天的库存计划，不适用于高温季节、切开或受损食材；土豆变绿或发芽时不要食用。",
+      "storage_method": "room_temperature",
+      "suggested_days": 10,
+      "temperature": "室内阴凉、通风处（不适用高温环境）"
+    },
+    {
+      "aliases": [
+        "酸奶",
+        "低温酸奶",
+        "常温酸奶"
+      ],
+      "category": "乳制品",
+      "conditions": "包装完好且标签允许开封后冷藏，开封即密封冷藏",
+      "evidence_url": "https://www.tinghu.gov.cn/art/2022/7/18/art_31891_3880800.html",
+      "id": "yogurt-open-refrigerated",
+      "max_days": 1,
+      "min_days": 1,
+      "name": "酸奶（已开封）",
+      "notes": "从开封时起24小时内尽快饮用；包装说明如更短，应选更短；不能用于未杀菌原奶、无日期或冷链不明产品。",
+      "storage_method": "refrigerated",
+      "suggested_days": 1,
+      "temperature": "≤4℃（持续冷藏）"
+    }
+  ],
+  "schema_version": 1,
+  "updated_date": "2026-12-26"
+}

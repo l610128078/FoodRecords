@@ -54,3 +54,20 @@ file list below. Source file notices identify modifications to Kotlin code.
 - docs/cloud-sync-plan.md
 - docs/release-signing.md
 - version.properties
+
+Food storage catalog Android feature (December 2026): curated data reference,
+strict local matching, optional secure whole snapshot refresh, offline cache,
+explicit reference confirmation and original source links. No actual date inference.
+Modified/new files:
+- NOTICE
+- app/src/main/assets/NOTICE
+- app/src/main/assets/food_catalog_v1.json
+- app/src/main/java/lying/fengfeng/foodrecords/catalog/CatalogCache.kt
+- app/src/main/java/lying/fengfeng/foodrecords/catalog/FoodCatalog.kt
+- app/src/main/java/lying/fengfeng/foodrecords/catalog/FoodCatalogRepository.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/catalog/FoodCatalogSuggestion.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/insertionDialog/InsertionDialog.kt
+- app/src/main/res/values-zh-rCN/strings.xml
+- app/src/main/res/values/strings.xml
+- app/src/test/java/lying/fengfeng/foodrecords/catalog/FoodCatalogTest.kt
+- docs/food-catalog-android.md

@@ -6,6 +6,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.MenuBook
+import lying.fengfeng.foodrecords.ui.components.catalog.FoodCatalogSuggestionDialog
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -131,6 +133,7 @@ fun InsertionDialog(
     var amount by remember { dialogViewModel.amount }
     var tips by remember { dialogViewModel.tips }
     var barcodeKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var catalogShown by rememberSaveable { mutableStateOf(false) }
     val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
         val key = BarcodeCatalog.productKey(result.formatName, result.contents)
         if (key != null) {
@@ -182,17 +185,53 @@ fun InsertionDialog(
                         )
 
                 ) {
-                    Text(
-                        text = if (existedFoodInfo == null) stringResource(R.string.title_add_new) else stringResource(R.string.edit),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .padding(start = 24.dp, top = 10.dp),
-                        style = TextStyle(
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Bold
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (existedFoodInfo == null) stringResource(R.string.title_add_new) else stringResource(R.string.edit),
+                            modifier = Modifier.weight(1f).wrapContentHeight(),
+                            style = TextStyle(fontSize = 36.sp, fontWeight = FontWeight.Bold)
                         )
-                    )
+                        TextButton(
+                            enabled = cameraStatus != CameraStatus.PREVIEWING,
+                            onClick = { catalogShown = true }
+                        ) {
+                            Icon(Icons.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(stringResource(R.string.catalog_short_title))
+                        }
+                    }
+                    if (catalogShown) {
+                        FoodCatalogSuggestionDialog(
+                            query = foodName,
+                            onDismiss = { catalogShown = false },
+                            allowApply = !isExpireDate && expirationDate.isBlank() && productionDate.isNotBlank(),
+                            startDateDisplay = productionDate,
+                            onSelectedReference = { entry ->
+                                // A printed expiry is authoritative; a reference only adjusts the
+                                // duration field after explicit confirmation, never either date.
+                                if (!isExpireDate && expirationDate.isBlank() && productionDate.isNotBlank()) {
+                                    val reference = context.getString(
+                                        R.string.catalog_reference_note, entry.name, entry.conditions,
+                                        entry.temperature, entry.suggestedDays, entry.evidenceUrl
+                                    )
+                                    // Keep visible provenance alongside existing user notes. Never
+                                    // replace either date; explicitly chosen reference days only.
+                                    val nextTips = if (tips.contains(reference)) tips
+                                        else listOf(tips, reference).filter { it.isNotBlank() }.joinToString("\n")
+                                    if (nextTips.length <= 10000) {
+                                        if (foodName.isBlank()) foodName = entry.name
+                                        shelfLife = entry.suggestedDays.toString()
+                                        tips = nextTips
+                                    } else {
+                                        Toast.makeText(context, context.getString(R.string.catalog_notes_too_long),
+                                            Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            }
+                        )
+                    }
 
                     Row {
                         Column(
