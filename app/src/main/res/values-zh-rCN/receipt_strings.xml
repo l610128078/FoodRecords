@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_import">扫描超市小票</string>
+    <string name="receipt_close">关闭</string>
+    <string name="receipt_privacy">中文、拉丁文字识别在手机本地完成。ML Kit 不上传小票图像或识别结果，但 Google ML Kit 可能发送使用情况及诊断指标。你也可以手动粘贴文字。</string>
+    <string name="receipt_review_warning">请核对商品名称、数量。重复识别及疑似非食品默认不勾选，请按需重新勾选。小票上的购买日期不代表生产日期或到期日；请填写商品标签上的实际到期日，不清楚的商品可暂时取消勾选。库存只支持整数，重量及单位会保存在备注中。</string>
+    <string name="receipt_camera">拍摄小票</string>
+    <string name="receipt_gallery">选择图片</string>
+    <string name="receipt_text_input">粘贴或查看识别文字</string>
+    <string name="receipt_raw_text">小票文字（不会保存）</string>
+    <string name="receipt_parse_text">重新提取（替换草稿列表）</string>
+    <string name="receipt_no_items">未发现可确认的商品。请拍摄更清晰、端正的小票，或手动添加。</string>
+    <string name="receipt_found">识别出 %1$d 条候选商品，请逐条核对。</string>
+    <string name="receipt_purchase_date">购买日期（可选，YYYY-MM-DD）</string>
+    <string name="receipt_add_row">手动添加</string>
+    <string name="receipt_same_expiry">统一设置已确认到期日</string>
+    <string name="receipt_include_row">录入此商品</string>
+    <string name="receipt_remove_row">删除</string>
+    <string name="receipt_food_name">商品名称</string>
+    <string name="receipt_amount">整数数量</string>
+    <string name="receipt_unit">单位（可选）</string>
+    <string name="receipt_measured_quantity">小票称重数量（备注，可选）</string>
+    <string name="receipt_category">分类（可选）</string>
+    <string name="receipt_expiry">实际到期日（YYYY-MM-DD）</string>
+    <string name="receipt_pick_date">选择到期日</string>
+    <string name="receipt_selected_count">已选择 %1$d 项</string>
+    <string name="receipt_save">确认并批量录入</string>
+    <string name="receipt_purchase_note">购买日期：%1$s</string>
+    <string name="receipt_unit_note">小票单位：%1$s</string>
+    <string name="receipt_measurement_note">小票称重数量：%1$s</string>
+    <string name="receipt_save_failed">保存失败，未部分写入。请重试。</string>
+    <string name="receipt_confirm_date">确认日期</string>
+    <string name="receipt_camera_cancelled">已取消拍照，或照片为空。</string>
+    <string name="receipt_camera_unavailable">无法打开相机，可选择图片或粘贴文字。</string>
+    <string name="receipt_camera_permission">未允许相机权限，可改用相册或粘贴文字。</string>
+    <string name="receipt_gallery_unavailable">无法打开相册，可拍照或粘贴文字。</string>
+    <string name="receipt_recognizing">正在手机本地识别小票…</string>
+    <string name="receipt_ocr_failed">图片识别失败。请重新拍摄清晰小票，或粘贴小票文字。</string>
+    <string name="receipt_cancel_recognition">取消识别</string>
+</resources>
