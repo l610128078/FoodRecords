@@ -68,4 +68,11 @@
     <string name="diagnostic_data_excludes">Diagnostic data does not include:</string>
     <string name="diagnostic_data_excludes_user_data">Any data you add or any settings you configure</string>
     <string name="diagnostic_data_dialog_title">App Data Transmission Request</string>
+    <string name="reminder_summary">%1$d close to expiry · %2$d expired</string>
+    <string name="reminder_title">Check your fridge</string>
+    <string name="reminder_explanation">Daily check after 10 AM, including expired food. Android may delay background reminders; opening the app catches up.</string>
+    <string name="barcode_scan">Scan product barcode</string>
+    <string name="barcode_prompt">Align the product barcode in the frame</string>
+    <string name="barcode_unknown">New barcode. Enter the food name; it will be remembered when you save.</string>
+    <string name="barcode_unsupported">Unsupported product barcode</string>
 </resources>

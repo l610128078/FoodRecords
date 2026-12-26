@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Intent
 import android.content.IntentFilter
 import lying.fengfeng.foodrecords.notification.ScreenOnReceiver
+import lying.fengfeng.foodrecords.notification.ReminderScheduler
+import androidx.core.content.ContextCompat
 import lying.fengfeng.foodrecords.repository.AppRepo
 
 
@@ -14,6 +16,7 @@ class FoodRecordsApplication: Application() {
 
         val screenOnReceiver = ScreenOnReceiver()
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON)
-        registerReceiver(screenOnReceiver, filter)
+        ContextCompat.registerReceiver(this, screenOnReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        if (AppRepo.isNotificationEnabled()) ReminderScheduler.schedule(this)
     }
 }

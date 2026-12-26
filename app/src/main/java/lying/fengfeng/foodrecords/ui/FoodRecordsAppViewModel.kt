@@ -1,17 +1,12 @@
 package lying.fengfeng.foodrecords.ui
 
-import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import android.widget.Toast
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +18,7 @@ import lying.fengfeng.foodrecords.entities.FoodTypeInfo
 import lying.fengfeng.foodrecords.entities.ShelfLifeInfo
 import lying.fengfeng.foodrecords.repository.AppRepo
 import lying.fengfeng.foodrecords.ui.theme.ThemeOptions
-import lying.fengfeng.foodrecords.utils.DateUtil
+import lying.fengfeng.foodrecords.notification.ReminderScheduler
 
 class FoodRecordsAppViewModel: ViewModel() {
 
@@ -129,24 +124,12 @@ class FoodRecordsAppViewModel: ViewModel() {
     }
 
     fun enableNotification(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-                try {
-                    ActivityCompat.requestPermissions(
-                        context as Activity,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        888
-                    )
-                } catch (e: Exception) {
-                    Toast.makeText(context, context.getString(R.string.notification_permisson_failed), Toast.LENGTH_SHORT).show()
-                }
-            } else {
-                scheduleNotifications(context)
-            }
-        } else {
-            scheduleNotifications(context)
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            Toast.makeText(context, context.getString(R.string.notification_permisson_failed), Toast.LENGTH_SHORT).show()
+            return
         }
+        setNotificationEnabled(true)
+        ReminderScheduler.schedule(context.applicationContext)
     }
 
     fun updateDateFormat(dateFormat: String) {
@@ -154,18 +137,9 @@ class FoodRecordsAppViewModel: ViewModel() {
         AppRepo.setDateFormat(dateFormat)
     }
 
-    private fun scheduleNotifications(context: Context) {
-        Toast.makeText(context, "⏰✅", Toast.LENGTH_SHORT).show()
-        setNotificationEnabled(true)
-
-        AppRepo.setNextNotificationMillis(System.currentTimeMillis() + DateUtil.millisFromNowTo(10))
-    }
-
     fun disableNotification(context: Context) {
-        Toast.makeText(context, "⏰❌", Toast.LENGTH_SHORT).show()
         setNotificationEnabled(false)
-
-        AppRepo.setNextNotificationMillis(-1)
+        ReminderScheduler.cancel(context.applicationContext)
     }
 
     fun setThemeOption(option: ThemeOptions) {

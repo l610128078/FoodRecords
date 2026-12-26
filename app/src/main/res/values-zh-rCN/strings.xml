@@ -69,4 +69,11 @@
     <string name="diagnostic_data_excludes">诊断数据不包括:</string>
     <string name="diagnostic_data_excludes_user_data">您添加的任何数据或您设置的任何数据</string>
     <string name="diagnostic_data_dialog_title">应用数据回传申请</string>
+    <string name="reminder_summary">%1$d 项临期，%2$d 项已过期</string>
+    <string name="reminder_title">该看看冰箱啦</string>
+    <string name="reminder_explanation">每天上午 10 点后检查临期和过期食物。系统可能延迟后台提醒，打开应用时也会补查。</string>
+    <string name="barcode_scan">扫描商品条码</string>
+    <string name="barcode_prompt">将商品条码对准扫描框</string>
+    <string name="barcode_unknown">首次识别此条码，填写食物名称并保存后，下次会自动填入。</string>
+    <string name="barcode_unsupported">无法识别此商品条码</string>
 </resources>

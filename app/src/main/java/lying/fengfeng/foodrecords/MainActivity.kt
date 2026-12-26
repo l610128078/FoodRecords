@@ -39,6 +39,11 @@ class MainActivity : ComponentActivity() {
     lateinit var importLauncher: ActivityResultLauncher<String>
     private lateinit var appViewModel: FoodRecordsAppViewModel
 
+    override fun onResume() {
+        super.onResume()
+        lying.fengfeng.foodrecords.notification.ReminderScheduler.catchUp(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         installSplashScreen()

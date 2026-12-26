@@ -166,12 +166,10 @@ object AppRepo {
         sp.edit().putInt("days_before_notification", days).apply()
     }
 
-    fun setNextNotificationMillis(time: Long) {
-        sp.edit().putLong("next_notification_time", time).apply()
-    }
+    fun getLastReminderDay(): String = sp.getString("last_reminder_day", "") ?: ""
 
-    fun getNextNotificationMillis(): Long {
-        return sp.getLong("next_notification_time", -1)
+    fun setLastReminderDay(day: String) {
+        sp.edit().putString("last_reminder_day", day).apply()
     }
 
     fun setDateFormat(format: String) {

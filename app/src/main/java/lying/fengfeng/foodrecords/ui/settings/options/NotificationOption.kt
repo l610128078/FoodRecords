@@ -1,5 +1,12 @@
 package lying.fengfeng.foodrecords.ui.settings.options
 
+import android.Manifest
+import android.os.Build
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -47,7 +54,12 @@ fun NotificationOption(
         viewModel(viewModelStoreOwner = (activityContext as MainActivity))
 
     var notificationOptionExpanded by remember { mutableStateOf(false) }
-    var notificationEnabled by remember { appViewModel.isNotificationEnabled }
+    val notificationEnabled by remember { appViewModel.isNotificationEnabled }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) appViewModel.enableNotification(activityContext)
+        else Toast.makeText(activityContext, activityContext.getString(R.string.notification_permisson_failed),
+            Toast.LENGTH_SHORT).show()
+    }
 
     val daysBeforeNotification by remember { appViewModel.daysBeforeNotification }
 
@@ -91,6 +103,9 @@ fun NotificationOption(
 
         AnimatedVisibility(visible = notificationOptionExpanded) {
             Column {
+                Text(text = stringResource(R.string.reminder_explanation),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.bodySmall)
 
                 Row(
                     modifier = Modifier.padding(12.dp)
@@ -108,12 +123,12 @@ fun NotificationOption(
                     Checkbox(
                         checked = notificationEnabled,
                         onCheckedChange = {
-                            notificationEnabled = !notificationEnabled
-                            if (notificationEnabled) {
-                                appViewModel.enableNotification(activityContext.applicationContext)
-                            } else {
-                                appViewModel.disableNotification(activityContext.applicationContext)
-                            }
+                            if (!it) appViewModel.disableNotification(activityContext)
+                            else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                ContextCompat.checkSelfPermission(activityContext, Manifest.permission.POST_NOTIFICATIONS)
+                                != PackageManager.PERMISSION_GRANTED) {
+                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else appViewModel.enableNotification(activityContext)
                         },
                         modifier = Modifier.size(iconSize)
                     )
@@ -134,6 +149,7 @@ fun NotificationOption(
 
                     NumberPickerWithButtons(
                         initialNumber = daysBeforeNotification,
+                        maxNumber = 365,
                         onNumberChange = {
                             appViewModel.updateDaysBeforeNotification(it)
                         }
