@@ -109,8 +109,8 @@
     <string name="catalog_printed_priority">A printed expiration date has priority. Reference only; no change will be made.</string>
     <string name="catalog_reference_only">Reference only; confirm actual dates separately.</string>
     <string name="catalog_name_mismatch">The selected reference does not match the record name. Close this and correct the record name first.</string>
-    <string name="catalog_confirm_conditions">I confirm the food condition, storage temperature, and actual start date; there is no applicable label. I understand this is only a reference.</string>
-    <string name="catalog_apply_reference">Apply reference days</string>
+    <string name="catalog_confirm_conditions">I confirm the food condition, storage temperature, and actual start date; there is no applicable label. I understand this is only an earlier calendar reminder, not a safe-until date.</string>
+    <string name="catalog_apply_reference">Apply earlier reminder</string>
     <string name="catalog_dataset_version">Catalog version: %1$s</string>
     <string name="catalog_refreshing">Refreshing reference…</string>
     <string name="catalog_refresh">Refresh food storage catalog</string>
@@ -119,6 +119,13 @@
     <string name="catalog_short_title">Reference</string>
     <string name="catalog_close">Close</string>
     <string name="catalog_existing_start_date">Current record start date: %1$s (verify it before applying; it will not be changed).</string>
-    <string name="catalog_reference_note">Viewed storage reference, not an actual package expiry: %1$s; %2$s; %3$s; reference %4$d days. Source: %5$s</string>
+    <string name="catalog_reference_note">Storage reference reminder (not package expiry): %1$s; %2$s; %3$s; source range %4$d–%5$d days, earlier reminder offset %6$d days. Source: %7$s</string>
     <string name="catalog_notes_too_long">Notes are too long to retain the reference source. No reference days were applied.</string>
+    <string name="catalog_view_server_unverified">View newer server-provided reference (unverified)</string>
+    <string name="catalog_unverified_warning">Unverified server data. Do not rely on it for food safety or expiration. This data cannot be applied to your inventory.</string>
+    <string name="catalog_reviewed_seed">Reviewed reference bundled with this app.</string>
+    <string name="catalog_unverified_view_only">View only. Return to the reviewed reference to apply a reminder.</string>
+    <string name="catalog_calendar_reminder_days">Earlier calendar reminder offset: %1$d days (a 24-hour window becomes same day). Never a guarantee through midnight.</string>
+    <string name="catalog_server_refresh_notice">Any newer server-only data is unverified and view-only; applying reminders requires the reviewed bundled reference.</string>
+    <string name="catalog_inventory_reference">Reference reminder (not expiry)</string>
 </resources>

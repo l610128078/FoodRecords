@@ -1,3 +1,5 @@
+// Modified in the l610128078 FoodRecords community fork, December 2026.
+// Original project: NielsLee/FoodRecords, Apache License 2.0; see LICENSE and NOTICE.
 package lying.fengfeng.foodrecords.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -62,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import lying.fengfeng.foodrecords.MainActivity
 import lying.fengfeng.foodrecords.R
+import lying.fengfeng.foodrecords.catalog.FoodCatalog
 import lying.fengfeng.foodrecords.entities.FoodInfo
 import lying.fengfeng.foodrecords.ext.scaleToHalfScreenWidth
 import lying.fengfeng.foodrecords.repository.AppRepo
@@ -425,6 +428,13 @@ fun FoodInfoCardNew(
                         color = expiredTextColor
                     )
                     Spacer(modifier = Modifier.weight(1f))
+                }
+                if (FoodCatalog.hasReferenceReminder(foodInfo.tips, foodInfo.expirationDate)) {
+                    Text(
+                        text = stringResource(R.string.catalog_inventory_reference),
+                        fontSize = 11.sp,
+                        color = expiredTextColor
+                    )
                 }
             }
         }

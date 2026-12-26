@@ -30,7 +30,15 @@ data class FoodCatalogEntry(
     val suggestedDays: Int,
     val evidenceUrl: String,
     val notes: String
-)
+) {
+    /**
+     * FoodRecords uses calendar dates and considers the expiry date inclusive.
+     * A source's N-day window must not be extended to the following midnight:
+     * choose an earlier reminder date, including same day for a 24-hour limit.
+     * This is advisory only and never asserts safety through end of day.
+     */
+    val referenceReminderDays: Int get() = (suggestedDays - 1).coerceAtLeast(0)
+}
 
 data class CatalogVersion(val date: LocalDate, val revision: Int) : Comparable<CatalogVersion> {
     override fun compareTo(other: CatalogVersion): Int =
@@ -69,9 +77,30 @@ data class FoodCatalogSnapshot(
         else byAlias[FoodCatalog.normalize(query)].orEmpty()
 }
 
+/** A reviewed seed can return confirmed reminder choices. Unverified server data never can. */
+data class CatalogReferenceView(val snapshot: FoodCatalogSnapshot, val reviewedForApplication: Boolean) {
+    fun applicationCandidate(entryId: String?, recordName: String, allowApply: Boolean,
+                             confirmed: Boolean): FoodCatalogEntry? {
+        if (!reviewedForApplication || !allowApply || !confirmed || entryId == null) return null
+        val entry = snapshot.entries.firstOrNull { it.id == entryId } ?: return null
+        return entry.takeIf {
+            recordName.isBlank() || (entry.aliases + entry.name).any { alias ->
+                FoodCatalog.normalize(alias) == FoodCatalog.normalize(recordName)
+            }
+        }
+    }
+}
+
 object FoodCatalog {
     private val idPattern = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
     private val storageMethods = setOf("refrigerated", "frozen", "room_temperature")
+
+    fun hasReferenceReminder(notes: String, actualExpiration: String): Boolean =
+        (actualExpiration.isBlank() || actualExpiration == "0") &&
+            notes.lineSequence().any {
+                it.startsWith("储存参考提醒（非包装有效期）：") ||
+                    it.startsWith("Storage reference reminder (not package expiry):")
+            }
 
     fun normalize(value: String): String = Normalizer.normalize(value, Normalizer.Form.NFKC)
         .filterNot { it.isWhitespace() || Character.isSpaceChar(it) }

@@ -9,18 +9,23 @@ are normalized; substring/fuzzy matches are deliberately not used.
 
 Choose the matching food condition (e.g., unopened/opened/raw/cooked) and
 actual storage method/temperature. Results show the source government guidance,
-min/max reference ranges and conservative suggested days, conditions and caveats.
-Freezer quality references are not food safety guarantees. No reliable match
+min/max source ranges and conservative suggested days, conditions and caveats.
+A date-only calendar reminder uses an earlier offset max(source suggested days − 1, 0):
+a source 24-hour limit maps to same-day reminder, not tomorrow midnight, and same-day
+(0) remains same-day. This does not assert safety through midnight. Freezer quality
+references are not food safety guarantees. No reliable match
 means manually enter the food and confirm its dates instead.
 
 The manufacturer's actual label takes priority; records with a printed expiry
 date cannot apply suggested days. Where no printed expiry is available, the user
 must explicitly select a matching variant, confirm the known actual start date
-and storage conditions, and press **Apply reference days**. The app changes only
-the shelf-life duration (and fills the food name if blank), retains source
-provenance in existing notes without overwriting user text, and never changes
-either actual date. Same-day estimates are zero reference days, not a fabricated
-date. The user should check the actual dates and inventory record before saving.
+and storage conditions, and press **Apply earlier reminder** using the reviewed bundled snapshot.
+The app changes only the duration used for the earlier calendar reminder (and
+fills the food name if blank), retains source min/max and offset provenance in
+existing notes without overwriting user text, and never changes either actual
+date. Both inventory-card styles visibly label a reference reminder, not a
+package expiry. A real expiration date continues to take priority. The user
+should check the actual dates and inventory record before saving.
 
 ## Optional cloud catalog update
 
@@ -37,12 +42,17 @@ revision, validated required fields, unique IDs, known storage methods,
 integer ranges, conservative suggested minimum and HTTPS food-safety agency
 source links. The parser is not a safety certification or content signature;
 the source data must itself be curated and reviewed by the server maintainer.
+A newer server-provided snapshot is explicitly marked **unverified, view-only**
+and cannot be applied to the inventory, even after confirmation. The user can
+switch back to the reviewed bundled snapshot to apply a reminder. A content
+signature or separately pinning a reviewed future snapshot would be required
+before permitting a remote update to become eligible for automatic application.
 Invalid data, a profile change, stale/reused versions with differing content,
 HTTP failures and broken caches cannot replace the offline reference.
 
 A private no-backup atomic cache is keyed by canonical HTTPS origin; connecting
 or disconnecting a different server won't pick up another server's cached
-reference. If no valid cache newer than the seed exists, use the local reviewed
+reference. The default and only applicable data is the local reviewed
 snapshot in app/src/main/assets/food_catalog_v1.json. The canonical backend
 snapshot and bundled seed must have exactly matching bytes. The release
 reviewer should use the latest verified backend version if parallel branches

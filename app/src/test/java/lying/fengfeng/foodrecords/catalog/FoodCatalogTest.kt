@@ -68,6 +68,31 @@ class FoodCatalogTest {
         assertTrue(runCatching { FoodCatalog.parse(ByteArray(CATALOG_MAX_BYTES + 1)) }.isFailure)
     }
 
+    @Test fun onlyReviewedConfirmedMatchingReferencesCanApplyAndCalendarOffsetConservative() {
+        val seed = parse(data(entries = JSONArray()
+            .put(entry("test-24hours").put("min_days", 1).put("max_days", 1).put("suggested_days", 1))
+            .put(entry("test-same-day").put("min_days", 0).put("max_days", 0).put("suggested_days", 0))
+            .put(entry("test-range").put("min_days", 3).put("max_days", 5).put("suggested_days", 3))))
+        val server = parse(data(2, JSONArray().put(entry("test-24hours")
+            .put("min_days", 3650).put("max_days", 3650).put("suggested_days", 3650))))
+        val refs = FoodCatalogRepository.References(seed, server)
+        val reviewed = refs.view(false)
+        val unverified = refs.view(true)
+        assertFalse(unverified.reviewedForApplication)
+        assertNull(unverified.applicationCandidate("test-24hours", "测试食材", true, true))
+        assertNull(reviewed.applicationCandidate("test-24hours", "测试食材", false, true)) // printed label
+        assertNull(reviewed.applicationCandidate("test-24hours", "测试食材", true, false)) // no confirmation
+        assertNull(reviewed.applicationCandidate("test-24hours", "其他食品", true, true))
+        assertEquals(0, reviewed.applicationCandidate("test-24hours", "测试食材", true, true)?.referenceReminderDays)
+        assertEquals(0, reviewed.applicationCandidate("test-same-day", "测试食材", true, true)?.referenceReminderDays)
+        assertEquals(2, reviewed.applicationCandidate("test-range", "测试食材", true, true)?.referenceReminderDays)
+        val note = "my own note\n储存参考提醒（非包装有效期）：example"
+        assertTrue(FoodCatalog.hasReferenceReminder(note, "0"))
+        assertTrue(FoodCatalog.hasReferenceReminder("Storage reference reminder (not package expiry): example", ""))
+        assertFalse(FoodCatalog.hasReferenceReminder(note, "1780000000000"))
+        assertFalse(FoodCatalog.hasReferenceReminder("ordinary note", "0"))
+    }
+
     @Test fun shippedReviewedSeedUsesSameParserAndExactChineseSelection() {
         val candidates = listOf(File("src/main/assets/food_catalog_v1.json"),
             File("app/src/main/assets/food_catalog_v1.json"))

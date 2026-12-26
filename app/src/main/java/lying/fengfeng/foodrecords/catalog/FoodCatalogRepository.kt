@@ -32,12 +32,31 @@ object FoodCatalogRepository {
         context.assets.open(SEED_ASSET).use(FoodCatalog::readBounded).let(FoodCatalog::parse)
     private fun cache(context: Context) = CatalogCache(File(context.noBackupFilesDir, "food_catalog"))
 
-    /** Call on IO dispatcher. A missing or invalid cache gracefully uses the reviewed bundled seed. */
-    fun snapshot(context: Context): FoodCatalogSnapshot {
-        val seed = seed(context)
-        val origin = currentOrigin()?.let(CatalogOrigin::parse) ?: return seed
-        return cache(context).load(origin, seed)
+    data class References(
+        val reviewed: FoodCatalogSnapshot,
+        val serverUnverified: FoodCatalogSnapshot?
+    ) {
+        fun view(preferUnverified: Boolean): CatalogReferenceView =
+            if (preferUnverified && serverUnverified != null)
+                CatalogReferenceView(serverUnverified, reviewedForApplication = false)
+            else CatalogReferenceView(reviewed, reviewedForApplication = true)
     }
+
+    /**
+     * Only the seed distributed inside the reviewed, signed app is eligible for
+     * application. A newer server snapshot can be inspected, not applied:
+     * authorized HTTPS delivery and plausible official URLs do not authenticate
+     * the content as reviewed food-safety guidance.
+     */
+    fun references(context: Context): References {
+        val seed = seed(context)
+        val origin = currentOrigin()?.let(CatalogOrigin::parse) ?: return References(seed, null)
+        val cached = cache(context).load(origin, seed)
+        return References(seed, cached.takeIf { it.version > seed.version })
+    }
+
+    /** Callers using this convenience API get only the reviewed bundled data. */
+    fun snapshot(context: Context): FoodCatalogSnapshot = references(context).reviewed
 
     /** Explicit user action only. Refresh uses a fixed GET path and reads a bounded whole snapshot. */
     @Synchronized

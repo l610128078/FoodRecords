@@ -25,7 +25,6 @@ import lying.fengfeng.foodrecords.R
 import lying.fengfeng.foodrecords.catalog.FoodCatalog
 import lying.fengfeng.foodrecords.catalog.FoodCatalogEntry
 import lying.fengfeng.foodrecords.catalog.FoodCatalogRepository
-import lying.fengfeng.foodrecords.catalog.FoodCatalogSnapshot
 
 /**
  * Reusable for manual food entry and receipt rows. It only returns an explicitly
@@ -45,25 +44,30 @@ fun FoodCatalogSuggestionDialog(
     var selectedId by rememberSaveable(query) { mutableStateOf<String?>(null) }
     var confirmed by rememberSaveable(query) { mutableStateOf(false) }
     val context = LocalContext.current
-    var snapshot by remember { mutableStateOf<FoodCatalogSnapshot?>(null) }
+    var references by remember { mutableStateOf<FoodCatalogRepository.References?>(null) }
+    var viewUnverified by rememberSaveable(query) { mutableStateOf(false) }
     var loadFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         try {
-            snapshot = withContext(Dispatchers.IO) { FoodCatalogRepository.snapshot(context.applicationContext) }
+            references = withContext(Dispatchers.IO) { FoodCatalogRepository.references(context.applicationContext) }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             loadFailed = true
         }
     }
+    val referenceView = references?.view(viewUnverified)
+    val unverified = referenceView?.reviewedForApplication == false
+    val snapshot = referenceView?.snapshot
     val matches = remember(snapshot, search) { snapshot?.suggest(search).orEmpty() }
     val selected = matches.firstOrNull { it.id == selectedId }
     val matchesOriginal = selected != null &&
         (query.isBlank() || (selected.aliases + selected.name).any {
             FoodCatalog.normalize(it) == FoodCatalog.normalize(query)
         })
-    val canChoose = allowApply && onSelectedReference != null && matchesOriginal
+    val application = referenceView?.applicationCandidate(selected?.id, query,
+        allowApply && onSelectedReference != null, confirmed)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -74,6 +78,22 @@ fun FoodCatalogSuggestionDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(stringResource(R.string.catalog_caution), color = MaterialTheme.colorScheme.primary)
+                if (references?.serverUnverified != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = unverified, onCheckedChange = {
+                            viewUnverified = it
+                            selectedId = null
+                            confirmed = false
+                        })
+                        Text(stringResource(R.string.catalog_view_server_unverified),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (referenceView != null) {
+                    Text(stringResource(if (unverified) R.string.catalog_unverified_warning else R.string.catalog_reviewed_seed),
+                        color = if (unverified) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall)
+                }
                 OutlinedTextField(
                     value = search,
                     onValueChange = {
@@ -130,6 +150,10 @@ fun FoodCatalogSuggestionDialog(
                     } else stringResource(R.string.catalog_range, entry.minDays, entry.maxDays)
                     Text(stringResource(R.string.catalog_estimate, range), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.catalog_reference_days, entry.suggestedDays))
+                    if (!unverified) {
+                        Text(stringResource(R.string.catalog_calendar_reminder_days, entry.referenceReminderDays),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                     Text(entry.notes, style = MaterialTheme.typography.bodySmall)
                     Text(stringResource(R.string.catalog_evidence_url), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = {
@@ -140,6 +164,8 @@ fun FoodCatalogSuggestionDialog(
                         }
                     }) { Text(entry.evidenceUrl, style = MaterialTheme.typography.bodySmall) }
                     when {
+                        unverified -> Text(stringResource(R.string.catalog_unverified_view_only),
+                            color = MaterialTheme.colorScheme.error)
                         !allowApply -> Text(stringResource(R.string.catalog_printed_priority))
                         onSelectedReference == null -> Text(stringResource(R.string.catalog_reference_only))
                         !matchesOriginal -> Text(stringResource(R.string.catalog_name_mismatch))
@@ -162,15 +188,13 @@ fun FoodCatalogSuggestionDialog(
             }
         },
         confirmButton = {
-            if (onSelectedReference != null && allowApply) {
+            if (onSelectedReference != null && allowApply && !unverified) {
                 TextButton(
-                    enabled = canChoose && confirmed && selected != null,
+                    enabled = application != null,
                     onClick = {
-                        val entry = selected ?: return@TextButton
-                        if (canChoose && confirmed) {
-                            onSelectedReference(entry)
-                            onDismiss()
-                        }
+                        val entry = application ?: return@TextButton
+                        onSelectedReference(entry)
+                        onDismiss()
                     }
                 ) { Text(stringResource(R.string.catalog_apply_reference)) }
             }
@@ -211,7 +235,10 @@ fun FoodCatalogRefreshButton(configuredBaseUrl: String, modifier: Modifier = Mod
             }
         ) { Text(stringResource(if (loading) R.string.catalog_refreshing else R.string.catalog_refresh)) }
         Text(stringResource(R.string.catalog_refresh_privacy), style = MaterialTheme.typography.bodySmall)
-        result?.let { Text(stringResource(R.string.catalog_dataset_version, it)) }
+        result?.let {
+            Text(stringResource(R.string.catalog_dataset_version, it))
+            Text(stringResource(R.string.catalog_server_refresh_notice), style = MaterialTheme.typography.bodySmall)
+        }
         if (failed) Text(stringResource(R.string.catalog_refresh_failed))
     }
 }

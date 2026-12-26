@@ -71,3 +71,9 @@ Modified/new files:
 - app/src/main/res/values/strings.xml
 - app/src/test/java/lying/fengfeng/foodrecords/catalog/FoodCatalogTest.kt
 - docs/food-catalog-android.md
+
+Additional catalog safety review changes: remote unverified references view-only;
+conservative earlier date-only reminders, visible reference labels and source
+provenance retained. Modified inventory-card files:
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCard.kt
+- app/src/main/java/lying/fengfeng/foodrecords/ui/components/FoodInfoCardNew.kt

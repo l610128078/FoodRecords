@@ -214,15 +214,16 @@ fun InsertionDialog(
                                 if (!isExpireDate && expirationDate.isBlank() && productionDate.isNotBlank()) {
                                     val reference = context.getString(
                                         R.string.catalog_reference_note, entry.name, entry.conditions,
-                                        entry.temperature, entry.suggestedDays, entry.evidenceUrl
+                                        entry.temperature, entry.minDays, entry.maxDays,
+                                        entry.referenceReminderDays, entry.evidenceUrl
                                     )
                                     // Keep visible provenance alongside existing user notes. Never
                                     // replace either date; explicitly chosen reference days only.
                                     val nextTips = if (tips.contains(reference)) tips
                                         else listOf(tips, reference).filter { it.isNotBlank() }.joinToString("\n")
-                                    if (nextTips.length <= 10000) {
+                                    if (nextTips.length <= 4000) {
                                         if (foodName.isBlank()) foodName = entry.name
-                                        shelfLife = entry.suggestedDays.toString()
+                                        shelfLife = entry.referenceReminderDays.toString()
                                         tips = nextTips
                                     } else {
                                         Toast.makeText(context, context.getString(R.string.catalog_notes_too_long),

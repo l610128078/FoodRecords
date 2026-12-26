@@ -110,8 +110,8 @@
     <string name="catalog_printed_priority">包装实际到期日期优先。仅供查看，不会修改日期。</string>
     <string name="catalog_reference_only">仅供参考，实际日期须另行确认。</string>
     <string name="catalog_name_mismatch">参考食材与记录名称不一致。请先关闭参考窗口并核实食材名称。</string>
-    <string name="catalog_confirm_conditions">已确认食材状态、实际储存温度和真实起算日期，且无可用标签；明白该期限仅供参考。</string>
-    <string name="catalog_apply_reference">应用参考天数</string>
+    <string name="catalog_confirm_conditions">已确认食材状态、实际储存温度和真实起算日期，且无可用标签；明白这只是提前日历提醒，不代表安全有效期。</string>
+    <string name="catalog_apply_reference">应用提前提醒</string>
     <string name="catalog_dataset_version">参考数据版本：%1$s</string>
     <string name="catalog_refreshing">正在更新参考…</string>
     <string name="catalog_refresh">更新食材储存参考库</string>
@@ -120,6 +120,13 @@
     <string name="catalog_short_title">储存参考</string>
     <string name="catalog_close">关闭</string>
     <string name="catalog_existing_start_date">当前记录起算日期：%1$s（请核实，不会修改此日期）。</string>
-    <string name="catalog_reference_note">储存参考记录（非实际包装保质期）：%1$s；%2$s；%3$s；参考 %4$d 天。来源：%5$s</string>
+    <string name="catalog_reference_note">储存参考提醒（非包装有效期）：%1$s；%2$s；%3$s；来源范围 %4$d–%5$d 天，提前日历提醒偏移 %6$d 天。来源：%7$s</string>
     <string name="catalog_notes_too_long">备注过长，无法保留参考来源。此次未应用参考天数。</string>
+    <string name="catalog_view_server_unverified">查看服务器提供的新版参考（未审核）</string>
+    <string name="catalog_unverified_warning">服务器数据未经审核，不可依赖它判断食品安全或到期日期，也不能应用到库存。</string>
+    <string name="catalog_reviewed_seed">本应用内置的已审核参考。</string>
+    <string name="catalog_unverified_view_only">仅供查看。返回内置已审核参考后才可应用提醒。</string>
+    <string name="catalog_calendar_reminder_days">提前日历提醒偏移：%1$d 天（24 小时窗口按当天提醒）。不代表安全期限可延至午夜。</string>
+    <string name="catalog_server_refresh_notice">服务器新增版本未经审核，仅供查看；应用提醒必须采用内置已审核参考。</string>
+    <string name="catalog_inventory_reference">参考提醒（非包装有效期）</string>
 </resources>
